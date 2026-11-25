@@ -1,0 +1,16 @@
+/.bundle/
+/vendor/bundle/
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+/tmp/storage/
+/storage/*
+!/storage/.keep
+/coverage/
+/config/master.key
+.env*
+/proposal.md
+/proposal.pdf
+/project_csci3100(1).pdf
+rerun.txt
