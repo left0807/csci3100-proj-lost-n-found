@@ -1,0 +1,28 @@
+class User < ApplicationRecord
+  has_secure_password
+
+  belongs_to :facility, optional: true
+
+  before_validation { self.email = email.to_s.downcase.strip }
+
+  validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :role, inclusion: { in: %w[staff student] }
+  validate :facility_matches_role
+
+  def staff?
+    role == "staff"
+  end
+
+  def staff_of?(facility)
+    staff? && facility_id == facility.id
+  end
+
+  private
+    def facility_matches_role
+      if staff? && facility_id.blank?
+        errors.add(:facility, "must be set for staff")
+      elsif role == "student" && facility_id.present?
+        errors.add(:facility, "must be blank for a student")
+      end
+    end
+end
