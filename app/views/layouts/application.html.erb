@@ -9,6 +9,18 @@
   </head>
 
   <body>
+    <header>
+      <%= link_to "Lost and Found", root_path %>
+      <span>Course demonstration. Not an official CUHK service.</span>
+      <% if current_user %>
+        <span><%= current_user.email %></span>
+        <%= button_to "Log out", session_path, method: :delete %>
+      <% else %>
+        <%= link_to "Log in", new_session_path %>
+      <% end %>
+    </header>
+    <% if flash[:notice] %><p class="notice"><%= flash[:notice] %></p><% end %>
+    <% if flash[:alert] %><p class="alert"><%= flash[:alert] %></p><% end %>
     <%= yield %>
   </body>
 </html>
