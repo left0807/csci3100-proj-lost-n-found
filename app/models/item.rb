@@ -1,4 +1,6 @@
 class Item < ApplicationRecord
+  class Denied < StandardError; end
+
   STATUSES = %w[available claim_pending collected].freeze
 
   belongs_to :facility

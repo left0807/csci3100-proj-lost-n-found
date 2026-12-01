@@ -1,0 +1,18 @@
+<h1><%= @item.description %></h1>
+<% if @item.photo.attached? %>
+  <p><%= image_tag @item.photo, alt: @item.description, class: "photo" %></p>
+<% end %>
+<dl>
+  <dt>Category</dt><dd><%= @item.category %></dd>
+  <dt>Facility</dt><dd><%= @item.facility.name %></dd>
+  <dt>Found place</dt><dd><%= @item.found_place %></dd>
+  <dt>Date</dt><dd><%= @item.found_on %></dd>
+  <dt>GPS</dt><dd><%= @item.latitude %>, <%= @item.longitude %></dd>
+  <dt>Status</dt><dd><%= @item.label_status %></dd>
+  <% if @item.public_owner_name.present? %>
+    <dt>Name</dt><dd><%= @item.public_owner_name %></dd>
+  <% end %>
+  <% if @item.public_owner_student_id.present? %>
+    <dt>Student ID</dt><dd><%= @item.public_owner_student_id %></dd>
+  <% end %>
+</dl>

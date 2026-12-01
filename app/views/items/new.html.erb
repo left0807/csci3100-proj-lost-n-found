@@ -1,0 +1,33 @@
+<h1>Log a found item</h1>
+<% if @item.errors.any? %>
+  <ul class="alert">
+    <% @item.errors.full_messages.each do |message| %>
+      <li><%= message %></li>
+    <% end %>
+  </ul>
+<% end %>
+<%= form_with model: @item do |form| %>
+  <%= form.label :description %>
+  <%= form.text_area :description, required: true %>
+  <%= form.label :photo, "Picture" %>
+  <%= form.file_field :photo, accept: "image/*", required: true %>
+  <%= form.label :category %>
+  <%= form.text_field :category, required: true %>
+  <%= form.label :found_place, "Found place" %>
+  <%= form.text_field :found_place, required: true %>
+  <%= form.label :latitude %>
+  <%= form.number_field :latitude, step: "any", required: true %>
+  <%= form.label :longitude %>
+  <%= form.number_field :longitude, step: "any", required: true %>
+  <%= form.label :owner_name, "Name" %>
+  <%= form.text_field :owner_name %>
+  <%= form.label :owner_student_id, "Student ID" %>
+  <%= form.text_field :owner_student_id %>
+  <%= form.label :storage_place, "Storage place" %>
+  <%= form.text_field :storage_place %>
+  <%= form.label :staff_note, "Staff note" %>
+  <%= form.text_area :staff_note %>
+  <%= form.label :found_on, "Found on" %>
+  <%= form.date_field :found_on, required: true %>
+  <%= form.submit "Log item" %>
+<% end %>
