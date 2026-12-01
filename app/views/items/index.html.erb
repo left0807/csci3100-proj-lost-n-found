@@ -1,0 +1,32 @@
+<h1>Found items</h1>
+<%= form_with url: items_path, method: :get do |form| %>
+  <%= form.label :keyword, "Keyword" %>
+  <%= form.search_field :keyword, value: params[:keyword] %>
+  <%= form.label :facility_id, "Facility" %>
+  <%= form.collection_select :facility_id, @facilities, :id, :name, { include_blank: "All facilities", selected: params[:facility_id] } %>
+  <%= form.label :category, "Category" %>
+  <%= form.text_field :category, value: params[:category] %>
+  <%= form.label :status, "Status" %>
+  <%= form.select :status, Item::STATUSES.map { |status| [status.tr("_", " "), status] }, { include_blank: "Any status", selected: params[:status] } %>
+  <%= form.submit "Search" %>
+<% end %>
+
+<% if @items.empty? %>
+  <p>No items.</p>
+<% else %>
+  <table>
+    <tr>
+      <th>Description</th><th>Category</th><th>Facility</th><th>Found place</th><th>Date</th><th>Status</th>
+    </tr>
+    <% @items.each do |item| %>
+      <tr>
+        <td><%= link_to item.description, item %></td>
+        <td><%= item.category %></td>
+        <td><%= item.facility.name %></td>
+        <td><%= item.found_place %></td>
+        <td><%= item.found_on %></td>
+        <td><%= item.label_status %></td>
+      </tr>
+    <% end %>
+  </table>
+<% end %>

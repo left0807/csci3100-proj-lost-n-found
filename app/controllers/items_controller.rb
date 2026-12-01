@@ -2,6 +2,11 @@ class ItemsController < ApplicationController
   before_action :require_login, only: %i[new create]
   before_action :set_item, only: %i[show]
 
+  def index
+    @facilities = Facility.order(:name)
+    @items = Item.filter(params.permit(:keyword, :facility_id, :category, :status))
+  end
+
   def show
   end
 

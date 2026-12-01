@@ -1,7 +1,7 @@
 Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
-  root "home#index"
+  root "items#index"
   resource :session, only: %i[new create destroy]
-  resources :items, only: %i[show new create]
+  resources :items, only: %i[index show new create]
 end

@@ -15,6 +15,21 @@ class Item < ApplicationRecord
   validates :status, inclusion: { in: STATUSES }
   validate :photo_required
 
+  def self.filter(query)
+    relation = includes(:facility).order(found_on: :desc, id: :desc)
+    if query[:keyword].present?
+      keyword = "%#{sanitize_sql_like(query[:keyword].to_s)}%"
+      relation = relation.where(
+        "description ILIKE :keyword OR found_place ILIKE :keyword OR category ILIKE :keyword",
+        keyword: keyword
+      )
+    end
+    relation = relation.where(facility_id: query[:facility_id]) if query[:facility_id].present?
+    relation = relation.where(category: query[:category]) if query[:category].present?
+    relation = relation.where(status: query[:status]) if query[:status].present?
+    relation
+  end
+
   def label_status
     status.tr("_", " ")
   end

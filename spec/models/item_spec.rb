@@ -7,4 +7,18 @@ RSpec.describe Item do
     expect(item.public_owner_name).to eq("C T M")
     expect(item.public_owner_student_id).to eq("11******19")
   end
+
+  it "filters by keyword, facility, category, and status" do
+    library = make_facility("University Library")
+    sports = make_facility("Sports Centre")
+    librarian = make_staff(library, "lib2@demo.test")
+    coach = make_staff(sports, "sports2@demo.test")
+    wallet = make_item(librarian, description: "Black wallet", category: "Wallet")
+    make_item(coach, description: "Blue bottle", category: "Bottle", status: "collected")
+
+    expect(Item.filter(keyword: "wallet").map(&:id)).to eq([wallet.id])
+    expect(Item.filter(facility_id: sports.id).map(&:category)).to eq(["Bottle"])
+    expect(Item.filter(category: "Wallet").map(&:id)).to eq([wallet.id])
+    expect(Item.filter(status: "collected").map(&:description)).to eq(["Blue bottle"])
+  end
 end
