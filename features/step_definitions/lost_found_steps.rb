@@ -42,6 +42,42 @@ Then("the public page hides {string}") do |text|
   expect(page).to have_no_content(text)
 end
 
+Given("an available item {string} at {string}") do |description, facility_name|
+  facility = Facility.find_or_create_by!(name: facility_name)
+  staff = make_staff(facility, "staff-#{facility_name.parameterize}@demo.test")
+  @item = make_item(staff, description: description)
+  @staff = staff
+end
+
+Given("a student {string}") do |email|
+  @student = make_student(email)
+end
+
+When("I search for {string}") do |keyword|
+  visit root_path
+  fill_in "Keyword", with: keyword
+  click_button "Search"
+end
+
+When("I claim it with email {string} and student ID {string} and evidence {string}") do |email, student_id, evidence|
+  visit item_path(@item)
+  fill_in "Email", with: email
+  fill_in "Student ID", with: student_id
+  fill_in "Evidence", with: evidence
+  click_button "Submit claim"
+end
+
+Then("the item is {string}") do |label|
+  expect(page).to have_content(label)
+  expect(@item.reload.label_status).to eq(label)
+end
+
+Then("the claim stores {string} and {string}") do |email, student_id|
+  claim = @item.claims.order(:created_at).last
+  expect(claim.email).to eq(email)
+  expect(claim.student_id).to eq(student_id)
+end
+
 Then("the picture does not show the full name or student ID") do
   image = page.find("img.photo")
   expect(image["alt"]).not_to include("Chan Tai Man")

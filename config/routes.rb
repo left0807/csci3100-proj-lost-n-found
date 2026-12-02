@@ -3,5 +3,7 @@ Rails.application.routes.draw do
 
   root "items#index"
   resource :session, only: %i[new create destroy]
-  resources :items, only: %i[index show new create]
+  resources :items, only: %i[index show new create] do
+    resources :claims, only: %i[create]
+  end
 end

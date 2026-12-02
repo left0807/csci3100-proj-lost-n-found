@@ -1,10 +1,12 @@
 class Item < ApplicationRecord
   class Denied < StandardError; end
+  class NotAllowed < StandardError; end
 
   STATUSES = %w[available claim_pending collected].freeze
 
   belongs_to :facility
   belongs_to :user
+  has_many :claims, dependent: :destroy
   has_one_attached :photo
 
   before_validation { self.status = "available" if status.blank? }
@@ -48,6 +50,20 @@ class Item < ApplicationRecord
     return value if value.length <= 4
 
     "#{value[0, 2]}#{'*' * (value.length - 4)}#{value[-2, 2]}"
+  end
+
+  def claimable?
+    status.in?(%w[available claim_pending]) && !window_closed?
+  end
+
+  def window_closed?
+    claim_window_ends_at.present? && claim_window_ends_at <= Time.current
+  end
+
+  def end_claim_window_now!
+    raise NotAllowed, "only an item with a name can end the window at once" if owner_name.blank?
+
+    update!(claim_window_ends_at: Time.current)
   end
 
   private

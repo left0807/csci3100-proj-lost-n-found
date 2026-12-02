@@ -38,7 +38,8 @@ class ItemsController < ApplicationController
     def item_params
       params.require(:item).permit(
         :description, :photo, :category, :found_place, :latitude, :longitude,
-        :owner_name, :owner_student_id, :storage_place, :staff_note, :found_on
+        :owner_name, :owner_student_id, :storage_place, :staff_note, :found_on,
+        :claim_window_ends_at
       )
     end
 end

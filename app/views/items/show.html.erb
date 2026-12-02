@@ -16,3 +16,24 @@
     <dt>Student ID</dt><dd><%= @item.public_owner_student_id %></dd>
   <% end %>
 </dl>
+
+<% if @item.claimable? %>
+  <% if current_user %>
+    <h2>Claim this item</h2>
+    <%= form_with url: item_claims_path(@item), scope: :claim do |form| %>
+      <%= form.label :email, "Email" %>
+      <%= form.email_field :email, value: current_user.email, required: true %>
+      <%= form.label :student_id, "Student ID" %>
+      <%= form.text_field :student_id, required: true %>
+      <%= form.label :evidence, "Evidence" %>
+      <%= form.text_area :evidence, required: true %>
+      <%= form.submit "Submit claim" %>
+    <% end %>
+  <% else %>
+    <p><%= link_to "Log in to claim", new_session_path %></p>
+  <% end %>
+<% elsif @item.collected? %>
+  <p>This item has been collected.</p>
+<% elsif @item.window_closed? %>
+  <p>The claim window has ended.</p>
+<% end %>

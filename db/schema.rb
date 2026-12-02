@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_100100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -42,6 +42,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100100) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "claims", force: :cascade do |t|
+    t.bigint "item_id", null: false
+    t.bigint "user_id", null: false
+    t.string "email", null: false
+    t.string "student_id", null: false
+    t.text "evidence", null: false
+    t.string "status", default: "open", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["item_id"], name: "index_claims_on_item_id"
+    t.index ["user_id"], name: "index_claims_on_user_id"
+  end
+
   create_table "facilities", force: :cascade do |t|
     t.string "name", null: false
     t.datetime "created_at", null: false
@@ -65,6 +78,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100100) do
     t.date "found_on", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "claim_window_ends_at"
     t.index ["facility_id"], name: "index_items_on_facility_id"
     t.index ["user_id"], name: "index_items_on_user_id"
   end
@@ -83,6 +97,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_100100) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "claims", "items"
+  add_foreign_key "claims", "users"
   add_foreign_key "items", "facilities"
   add_foreign_key "items", "users"
   add_foreign_key "users", "facilities"

@@ -29,5 +29,7 @@
   <%= form.text_area :staff_note %>
   <%= form.label :found_on, "Found on" %>
   <%= form.date_field :found_on, required: true %>
+  <%= form.label :claim_window_ends_at, "Claim window ends" %>
+  <%= form.datetime_local_field :claim_window_ends_at %>
   <%= form.submit "Log item" %>
 <% end %>

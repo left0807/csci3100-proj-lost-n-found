@@ -3,6 +3,7 @@ class User < ApplicationRecord
 
   belongs_to :facility, optional: true
   has_many :items, dependent: :restrict_with_exception
+  has_many :claims, dependent: :restrict_with_exception
 
   before_validation { self.email = email.to_s.downcase.strip }
 
