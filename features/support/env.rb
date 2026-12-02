@@ -5,6 +5,9 @@
 # files.
 
 
+require_relative "../../spec/start_coverage"
+StartCoverage.call("Cucumber")
+
 require 'cucumber/rails'
 require 'database_cleaner/active_record'
 
