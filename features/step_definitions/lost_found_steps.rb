@@ -123,6 +123,23 @@ Then("the claim stores {string} and {string}") do |email, student_id|
   expect(claim.student_id).to eq(student_id)
 end
 
+When("I open the library item's staff page") do
+  visit manage_item_path(@item)
+end
+
+When("I try to collect the library item") do
+  page.driver.browser.patch(collect_item_path(@item))
+end
+
+Then("access is denied") do
+  expect(page.status_code).to eq(403)
+  expect(page).to have_content("denied")
+end
+
+Then("the item is not collected") do
+  expect(@item.reload.status).not_to eq("collected")
+end
+
 Then("the picture does not show the full name or student ID") do
   image = page.find("img.photo")
   expect(image["alt"]).not_to include("Chan Tai Man")
