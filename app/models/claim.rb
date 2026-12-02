@@ -6,6 +6,8 @@ class Claim < ApplicationRecord
   belongs_to :item
   belongs_to :user
 
+  scope :approved, -> { where(status: "approved") }
+
   validates :email, :student_id, :evidence, presence: true
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :status, inclusion: { in: STATUSES }
@@ -17,7 +19,26 @@ class Claim < ApplicationRecord
     transaction do
       claim = item.claims.create!(user:, email:, student_id:, evidence:, status: "open")
       item.update!(status: "claim_pending")
+      # ponytail: in-app notice. Add email if staff are not looking at this site.
+      if item.claims.count > 1
+        Notification.create!(
+          facility: item.facility,
+          item: item,
+          message: "Further claim on item ##{item.id}"
+        )
+      end
       claim
+    end
+  end
+
+  def approve!(staff)
+    raise Item::Denied unless staff&.staff_of?(item.facility)
+    raise NotAllowed, "collected items cannot change claims" if item.collected?
+    raise NotAllowed, "another claim already succeeded" if item.claims.approved.where.not(id: id).exists?
+
+    transaction do
+      item.claims.where.not(id: id).update_all(status: "unsuccessful", updated_at: Time.current)
+      update!(status: "approved")
     end
   end
 end

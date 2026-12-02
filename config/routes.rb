@@ -3,7 +3,16 @@ Rails.application.routes.draw do
 
   root "items#index"
   resource :session, only: %i[new create destroy]
+  resources :notifications, only: %i[index]
   resources :items, only: %i[index show new create] do
-    resources :claims, only: %i[create]
+    member do
+      get :manage
+      patch :end_window
+    end
+    resources :claims, only: %i[create] do
+      member do
+        patch :approve
+      end
+    end
   end
 end

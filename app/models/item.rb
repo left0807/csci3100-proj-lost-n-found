@@ -7,6 +7,7 @@ class Item < ApplicationRecord
   belongs_to :facility
   belongs_to :user
   has_many :claims, dependent: :destroy
+  has_many :notifications, dependent: :destroy
   has_one_attached :photo
 
   before_validation { self.status = "available" if status.blank? }

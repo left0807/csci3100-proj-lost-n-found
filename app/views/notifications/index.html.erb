@@ -1,0 +1,10 @@
+<h1>Notices</h1>
+<% if @notifications.empty? %>
+  <p>No notices.</p>
+<% else %>
+  <ul>
+    <% @notifications.each do |notice| %>
+      <li><%= link_to notice.message, manage_item_path(notice.item) %></li>
+    <% end %>
+  </ul>
+<% end %>

@@ -17,6 +17,10 @@
   <% end %>
 </dl>
 
+<% if current_user&.staff_of?(@item.facility) %>
+  <p><%= link_to "Staff record", manage_item_path(@item) %></p>
+<% end %>
+
 <% if @item.claimable? %>
   <% if current_user %>
     <h2>Claim this item</h2>

@@ -1,6 +1,6 @@
 class ItemsController < ApplicationController
-  before_action :require_login, only: %i[new create]
-  before_action :set_item, only: %i[show]
+  before_action :require_login, only: %i[new create manage end_window]
+  before_action :set_item, only: %i[show manage end_window]
 
   def index
     @facilities = Facility.order(:name)
@@ -8,6 +8,23 @@ class ItemsController < ApplicationController
   end
 
   def show
+  end
+
+  def manage
+    raise Item::Denied unless current_user.staff_of?(@item.facility)
+  end
+
+  def end_window
+    raise Item::Denied unless current_user.staff_of?(@item.facility)
+
+    if params[:end_now] == "1"
+      @item.end_claim_window_now!
+    else
+      @item.update!(claim_window_ends_at: params[:claim_window_ends_at])
+    end
+    redirect_to manage_item_path(@item), notice: "Claim window updated"
+  rescue Item::NotAllowed => e
+    redirect_to manage_item_path(@item), alert: e.message
   end
 
   def new

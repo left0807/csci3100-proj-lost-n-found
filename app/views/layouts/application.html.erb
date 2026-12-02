@@ -16,6 +16,7 @@
         <span><%= current_user.email %></span>
         <% if current_user.staff? %>
           <%= link_to "Log an item", new_item_path %>
+          <%= link_to "Notices", notifications_path %>
         <% end %>
         <%= button_to "Log out", session_path, method: :delete %>
       <% else %>

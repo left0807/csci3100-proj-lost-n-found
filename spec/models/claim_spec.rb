@@ -25,4 +25,18 @@ RSpec.describe Claim do
     expect(named.reload).not_to be_claimable
     expect { item.end_claim_window_now! }.to raise_error(Item::NotAllowed)
   end
+
+  it "allows only one successful claim and notifies staff of a further claim" do
+    other = make_student("other@demo.test")
+    first = Claim.file!(item:, user: student, email: "a@b.co", student_id: "11", evidence: "one")
+    second = Claim.file!(item:, user: other, email: "b@b.co", student_id: "22", evidence: "two")
+
+    first.approve!(staff)
+
+    expect(first.reload.status).to eq("approved")
+    expect(second.reload.status).to eq("unsuccessful")
+    expect { second.approve!(staff) }.to raise_error(Claim::NotAllowed)
+    expect(item.claims.where(status: "approved").count).to eq(1)
+    expect(Notification.where(item: item).count).to eq(1)
+  end
 end
