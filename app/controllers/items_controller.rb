@@ -1,6 +1,6 @@
 class ItemsController < ApplicationController
-  before_action :require_login, only: %i[new create manage end_window]
-  before_action :set_item, only: %i[show manage end_window]
+  before_action :require_login, only: %i[new create manage collect end_window]
+  before_action :set_item, only: %i[show manage collect end_window]
 
   def index
     @facilities = Facility.order(:name)
@@ -12,6 +12,13 @@ class ItemsController < ApplicationController
 
   def manage
     raise Item::Denied unless current_user.staff_of?(@item.facility)
+  end
+
+  def collect
+    @item.collect!(current_user)
+    redirect_to manage_item_path(@item), notice: "Marked collected"
+  rescue Item::NotAllowed => e
+    redirect_to manage_item_path(@item), alert: e.message
   end
 
   def end_window

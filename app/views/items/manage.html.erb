@@ -40,3 +40,7 @@
     <% end %>
   </table>
 <% end %>
+
+<% if @item.claims.approved.exists? && !@item.collected? %>
+  <%= button_to "Mark collected", collect_item_path(@item), method: :patch %>
+<% end %>

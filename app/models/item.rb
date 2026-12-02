@@ -67,6 +67,14 @@ class Item < ApplicationRecord
     update!(claim_window_ends_at: Time.current)
   end
 
+  def collect!(staff)
+    raise Denied unless staff&.staff_of?(facility)
+    raise NotAllowed, "approve a claim before collection" unless claims.approved.exists?
+    raise NotAllowed, "already collected" if collected?
+
+    update!(status: "collected")
+  end
+
   private
     def photo_required
       errors.add(:photo, "can't be blank") unless photo.attached?

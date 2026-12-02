@@ -7,6 +7,7 @@ Rails.application.routes.draw do
   resources :items, only: %i[index show new create] do
     member do
       get :manage
+      patch :collect
       patch :end_window
     end
     resources :claims, only: %i[create] do

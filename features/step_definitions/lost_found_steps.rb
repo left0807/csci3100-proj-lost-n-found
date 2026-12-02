@@ -72,6 +72,51 @@ Then("the item is {string}") do |label|
   expect(@item.reload.label_status).to eq(label)
 end
 
+Given("an item with two claims at {string}") do |facility_name|
+  facility = Facility.create!(name: facility_name)
+  @staff = make_staff(facility, "lib-staff@demo.test")
+  @item = make_item(@staff, description: "Red jacket")
+  @first = Claim.file!(item: @item, user: make_student("one@demo.test"), email: "one@demo.test", student_id: "1155000001", evidence: "first")
+  @second = Claim.file!(item: @item, user: make_student("two@demo.test"), email: "two@demo.test", student_id: "1155000002", evidence: "second")
+end
+
+When("I log in as the library staff") do
+  step %(I log in as "#{@staff.email}")
+end
+
+When("I approve the first claim") do
+  visit manage_item_path(@item)
+  expect(page).to have_content("one@demo.test")
+  expect(page).to have_content("1155000001")
+  first(:button, "Approve").click
+end
+
+When("I mark the item collected") do
+  click_button "Mark collected"
+end
+
+Then("the second claim is unsuccessful") do
+  expect(@second.reload.status).to eq("unsuccessful")
+  expect(@first.reload.status).to eq("approved")
+  expect(@item.reload.status).to eq("collected")
+end
+
+Then("staff were notified of the further claim") do
+  visit notifications_path
+  expect(page).to have_content("Further claim")
+end
+
+Then("a further claim is rejected") do
+  student = make_student("three@demo.test")
+  click_button "Log out"
+  step %(I log in as "#{student.email}")
+  visit item_path(@item)
+  expect(page).to have_no_button("Submit claim")
+  expect {
+    Claim.file!(item: @item, user: student, email: "three@demo.test", student_id: "3", evidence: "late")
+  }.to raise_error(Claim::NotAllowed)
+end
+
 Then("the claim stores {string} and {string}") do |email, student_id|
   claim = @item.claims.order(:created_at).last
   expect(claim.email).to eq(email)
