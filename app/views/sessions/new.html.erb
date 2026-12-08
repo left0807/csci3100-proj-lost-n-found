@@ -1,8 +1,8 @@
 <h1>Log in</h1>
 <%= form_with url: session_path do |form| %>
-  <%= form.label :email, "Email" %>
+  <%= form.label :email, "Email", class: "required" %>
   <%= form.email_field :email, required: true %>
-  <%= form.label :password, "Password" %>
+  <%= form.label :password, "Password", class: "required" %>
   <%= form.password_field :password, required: true %>
   <%= form.submit "Log in" %>
 <% end %>

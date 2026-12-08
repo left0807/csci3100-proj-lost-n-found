@@ -54,6 +54,7 @@ a { color: #73216d; }
 a:hover { color: #823c96; }
 
 label { display: block; margin-top: 0.7rem; }
+label.required::after { content: " *"; color: #cc0000; }
 input, textarea, select {
   width: 100%;
   max-width: 28rem;

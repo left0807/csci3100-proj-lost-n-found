@@ -1,7 +1,7 @@
 <h1>Verify your email</h1>
 <p>No email is sent. Enter the code from the prompt.</p>
 <%= form_with url: confirm_registration_path, id: "verify-form" do |form| %>
-  <%= form.label :code, "Verification code" %>
+  <%= form.label :code, "Verification code", class: "required" %>
   <%= form.text_field :code, required: true %>
   <%= form.submit "Verify" %>
 <% end %>
