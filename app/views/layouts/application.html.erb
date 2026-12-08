@@ -5,26 +5,34 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;600&family=Poppins:wght@400;600&display=swap">
     <%= stylesheet_link_tag :app %>
   </head>
 
   <body>
     <header>
-      <%= link_to "Lost and Found", root_path %>
-      <span>Course demonstration. Not an official CUHK service.</span>
-      <% if current_user %>
-        <span><%= current_user.email %></span>
-        <% if current_user.staff? %>
-          <%= link_to "Log an item", new_item_path %>
-          <%= link_to "Notices", notifications_path %>
+      <%= link_to "Lost and Found", root_path, class: "brand" %>
+      <p class="disclaimer">Course demonstration. Not an official CUHK service.</p>
+      <nav>
+        <% if current_user %>
+          <span><%= current_user.email %></span>
+          <% if current_user.staff? %>
+            <%= link_to "Log an item", new_item_path %>
+            <%= link_to "Notices", notifications_path %>
+          <% end %>
+          <%= button_to "Log out", session_path, method: :delete, class: "linkish" %>
+        <% else %>
+          <%= link_to "Log in", new_session_path %>
         <% end %>
-        <%= button_to "Log out", session_path, method: :delete %>
-      <% else %>
-        <%= link_to "Log in", new_session_path %>
-      <% end %>
+      </nav>
     </header>
-    <% if flash[:notice] %><p class="notice"><%= flash[:notice] %></p><% end %>
-    <% if flash[:alert] %><p class="alert"><%= flash[:alert] %></p><% end %>
-    <%= yield %>
+    <main>
+      <% if flash[:notice] %><p class="notice"><%= flash[:notice] %></p><% end %>
+      <% if flash[:alert] %><p class="alert"><%= flash[:alert] %></p><% end %>
+      <%= yield %>
+    </main>
+    <footer>
+      <p>Course demonstration. Not an official CUHK service.</p>
+    </footer>
   </body>
 </html>

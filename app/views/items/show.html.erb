@@ -8,7 +8,7 @@
   <dt>Found place</dt><dd><%= @item.found_place %></dd>
   <dt>Date</dt><dd><%= @item.found_on %></dd>
   <dt>GPS</dt><dd><%= @item.latitude %>, <%= @item.longitude %></dd>
-  <dt>Status</dt><dd><%= @item.label_status %></dd>
+  <dt>Status</dt><dd><span class="status status-<%= @item.status %>"><%= @item.label_status %></span></dd>
   <% if @item.public_owner_name.present? %>
     <dt>Name</dt><dd><%= @item.public_owner_name %></dd>
   <% end %>

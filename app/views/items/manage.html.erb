@@ -6,17 +6,17 @@
   <dt>Student ID</dt><dd><%= @item.owner_student_id %></dd>
   <dt>Storage place</dt><dd><%= @item.storage_place %></dd>
   <dt>Staff note</dt><dd><%= @item.staff_note %></dd>
-  <dt>Status</dt><dd><%= @item.label_status %></dd>
+  <dt>Status</dt><dd><span class="status status-<%= @item.status %>"><%= @item.label_status %></span></dd>
   <dt>Claim window ends</dt><dd><%= @item.claim_window_ends_at || "open" %></dd>
 </dl>
 
 <%= form_with url: end_window_item_path(@item), method: :patch do |form| %>
   <%= form.label :claim_window_ends_at, "Claim window ends" %>
   <%= form.datetime_local_field :claim_window_ends_at, value: @item.claim_window_ends_at&.strftime("%Y-%m-%dT%H:%M") %>
-  <%= form.submit "Set window" %>
+  <%= form.submit "Set window", class: "secondary" %>
 <% end %>
 <% if @item.owner_name.present? %>
-  <%= button_to "End window now", end_window_item_path(@item), method: :patch, params: { end_now: "1" } %>
+  <%= button_to "End window now", end_window_item_path(@item), method: :patch, params: { end_now: "1" }, class: "secondary" %>
 <% end %>
 
 <h2>Claims</h2>
