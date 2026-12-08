@@ -1,14 +1,120 @@
-body { font: 16px/1.45 sans-serif; margin: 1.5rem auto; max-width: 48rem; padding: 0 1rem; }
-header { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1rem; }
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  color: #3c3b3b;
+  background: #fff;
+  font: 16px/1.45 Poppins, "Noto Sans HK", sans-serif;
+}
+
+main { flex: 1; width: 100%; max-width: 960px; margin: 0 auto; padding: 1.25rem 1rem 3rem; box-sizing: border-box; }
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding: 0.85rem 1rem;
+  background: #fff;
+  border-bottom: 4px solid #823c96;
+}
+
+a.brand { color: #73216d; font-weight: 600; font-size: 1.15rem; text-decoration: none; }
+.disclaimer { margin: 0; color: #717171; font-size: 0.9rem; }
+
+header nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-left: auto; }
+header nav a, header button.linkish, header form.linkish button {
+  color: #3c3b3b;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+header nav a:hover, header button.linkish:hover, header form.linkish button:hover { color: #823c96; }
 header form { margin: 0; }
+
+footer { background: #717171; color: #fff; }
+footer p { max-width: 960px; margin: 0 auto; padding: 0.7rem 1rem; font-size: 15px; }
+
+h1, h2 {
+  margin: 1.4rem 0 0.8rem;
+  padding: 0.35rem 0.6rem;
+  background: linear-gradient(90deg, #f0ecf7 0%, #fff 80%);
+  color: #5c33ad;
+  font-weight: 600;
+  font-size: 1.25rem;
+}
+h2 { font-size: 1.05rem; }
+
+a { color: #73216d; }
+a:hover { color: #823c96; }
+
 label { display: block; margin-top: 0.7rem; }
-input, textarea, select { width: 100%; max-width: 28rem; }
+input, textarea, select {
+  width: 100%;
+  max-width: 28rem;
+  box-sizing: border-box;
+  padding: 0.35rem 0.45rem;
+  border: 1px solid #ccc;
+  border-radius: 2px;
+  color: inherit;
+  font: inherit;
+}
 textarea { min-height: 4rem; }
-button, input[type="submit"] { width: auto; margin-top: 0.7rem; }
+input:focus, textarea:focus, select:focus { outline: 2px solid #823c96; border-color: #823c96; }
+
+button, input[type="submit"] {
+  width: auto;
+  margin-top: 0.7rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid #73216d;
+  border-radius: 2px;
+  background: #73216d;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover, input[type="submit"]:hover { background: #823c96; border-color: #823c96; }
+
+.secondary, button.secondary, input.secondary, form.secondary button {
+  background: #fff;
+  color: #73216d;
+}
+.secondary:hover, button.secondary:hover, input.secondary:hover, form.secondary button:hover {
+  background: #f3ecf3;
+  border-color: #73216d;
+  color: #73216d;
+}
+
+form.search { display: flex; flex-wrap: wrap; align-items: end; gap: 0.6rem 1rem; }
+form.search div { display: flex; flex-direction: column; }
+form.search label { margin: 0; font-size: 0.85rem; }
+form.search input, form.search select { width: 11rem; }
+
 table { border-collapse: collapse; width: 100%; }
-td, th { border-bottom: 1px solid #ccc; text-align: left; padding: 0.3rem; vertical-align: top; }
-.notice { color: #064; }
-.alert { color: #900; }
-img.photo { max-width: 16rem; display: block; }
-dt { font-weight: bold; margin-top: 0.4rem; }
+td, th { border-bottom: 1px solid #ccc; padding: 0.45rem 0.3rem; text-align: left; vertical-align: top; }
+th { color: #5c33ad; font-weight: 600; }
+
+dl {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 0.35rem 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0.8rem 1rem;
+  background: #f3ecf3;
+}
+dt { margin: 0; font-weight: 600; }
 dd { margin: 0; }
+
+.status { display: inline-block; padding: 0.05rem 0.4rem; border: 1px solid #ccc; font-size: 0.85rem; }
+.status-available { border-color: #e7a922; background: #fef9f1; }
+.status-claim_pending { border-color: #d7c1d6; background: #f3ecf3; color: #73216d; }
+.status-collected { color: #717171; }
+
+.notice { color: #006644; }
+.alert { color: #990000; }
+img.photo { display: block; max-width: 16rem; border: 1px solid #ccc; }

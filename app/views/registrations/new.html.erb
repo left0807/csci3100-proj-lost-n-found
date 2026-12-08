@@ -1,0 +1,19 @@
+<h1>Sign up</h1>
+<%= form_with model: @user, url: registration_path do |form| %>
+  <% if @user.errors.any? %>
+    <ul class="alert">
+      <% @user.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+  <%= form.label :email, "CUHK email" %>
+  <%= form.email_field :email, required: true %>
+  <%= form.label :password, "Password" %>
+  <%= form.password_field :password, required: true %>
+  <%= form.label :role, "Role" %>
+  <%= form.select :role, [["Student", "student"], ["Staff", "staff"]] %>
+  <%= form.label :facility_id, "Facility (staff only)" %>
+  <%= form.collection_select :facility_id, @facilities, :id, :name, include_blank: "None" %>
+  <%= form.submit "Sign up" %>
+<% end %>

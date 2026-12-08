@@ -1,13 +1,21 @@
 <h1>Found items</h1>
-<%= form_with url: items_path, method: :get do |form| %>
-  <%= form.label :keyword, "Keyword" %>
-  <%= form.search_field :keyword, value: params[:keyword] %>
-  <%= form.label :facility_id, "Facility" %>
-  <%= form.collection_select :facility_id, @facilities, :id, :name, { include_blank: "All facilities", selected: params[:facility_id] } %>
-  <%= form.label :category, "Category" %>
-  <%= form.text_field :category, value: params[:category] %>
-  <%= form.label :status, "Status" %>
-  <%= form.select :status, Item::STATUSES.map { |status| [status.tr("_", " "), status] }, { include_blank: "Any status", selected: params[:status] } %>
+<%= form_with url: items_path, method: :get, class: "search" do |form| %>
+  <div>
+    <%= form.label :keyword, "Keyword" %>
+    <%= form.search_field :keyword, value: params[:keyword] %>
+  </div>
+  <div>
+    <%= form.label :facility_id, "Facility" %>
+    <%= form.collection_select :facility_id, @facilities, :id, :name, { include_blank: "All facilities", selected: params[:facility_id] } %>
+  </div>
+  <div>
+    <%= form.label :category, "Category" %>
+    <%= form.text_field :category, value: params[:category] %>
+  </div>
+  <div>
+    <%= form.label :status, "Status" %>
+    <%= form.select :status, Item::STATUSES.map { |status| [status.tr("_", " "), status] }, { include_blank: "Any status", selected: params[:status] } %>
+  </div>
   <%= form.submit "Search" %>
 <% end %>
 
@@ -25,7 +33,7 @@
         <td><%= item.facility.name %></td>
         <td><%= item.found_place %></td>
         <td><%= item.found_on %></td>
-        <td><%= item.label_status %></td>
+        <td><span class="status status-<%= item.status %>"><%= item.label_status %></span></td>
       </tr>
     <% end %>
   </table>
