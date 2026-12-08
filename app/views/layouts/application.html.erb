@@ -22,6 +22,7 @@
           <%= button_to "Log out", session_path, method: :delete, class: "linkish" %>
         <% else %>
           <%= link_to "Log in", new_session_path %>
+          <%= link_to "Sign up", new_registration_path %>
         <% end %>
       </nav>
     </header>
