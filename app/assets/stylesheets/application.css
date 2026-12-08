@@ -1,11 +1,14 @@
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   margin: 0;
   color: #3c3b3b;
   background: #fff;
   font: 16px/1.45 Poppins, "Noto Sans HK", sans-serif;
 }
 
-main { max-width: 960px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+main { flex: 1; width: 100%; max-width: 960px; margin: 0 auto; padding: 1.25rem 1rem 3rem; box-sizing: border-box; }
 
 header {
   display: flex;
