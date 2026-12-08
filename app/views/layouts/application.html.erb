@@ -13,6 +13,7 @@
     <header>
       <%= link_to "Lost and Found", root_path, class: "brand" %>
       <nav>
+        <%= link_to "Places", places_path %>
         <% if current_user %>
           <span><%= current_user.email %></span>
           <% if current_user.staff? %>
