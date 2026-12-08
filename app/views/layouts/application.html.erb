@@ -12,7 +12,6 @@
   <body>
     <header>
       <%= link_to "Lost and Found", root_path, class: "brand" %>
-      <p class="disclaimer">Course demonstration. Not an official CUHK service.</p>
       <nav>
         <% if current_user %>
           <span><%= current_user.email %></span>
@@ -32,7 +31,7 @@
       <%= yield %>
     </main>
     <footer>
-      <p>Course demonstration. Not an official CUHK service.</p>
+      <p>CSCI3100 Course Project.</p>
     </footer>
   </body>
 </html>
