@@ -1,0 +1,14 @@
+<h1>CUHK places</h1>
+<% @places.each do |(area_en, area_zh), places| %>
+  <h2><%= area_en %> <%= area_zh %></h2>
+  <table>
+    <tr><th>Code</th><th>English</th><th>中文</th></tr>
+    <% places.each do |place| %>
+      <tr>
+        <td><%= place.code %></td>
+        <td><%= place.name_en %></td>
+        <td><%= place.name_zh %></td>
+      </tr>
+    <% end %>
+  </table>
+<% end %>

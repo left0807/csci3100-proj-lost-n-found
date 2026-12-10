@@ -2,6 +2,7 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   root "items#index"
+  resources :places, only: :index
   resource :registration, only: %i[new create] do
     get :verify
     post :confirm
