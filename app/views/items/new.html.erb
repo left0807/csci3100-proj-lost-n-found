@@ -7,17 +7,17 @@
   </ul>
 <% end %>
 <%= form_with model: @item do |form| %>
-  <%= form.label :description %>
+  <%= form.label :description, class: "required" %>
   <%= form.text_area :description, required: true %>
-  <%= form.label :photo, "Picture" %>
+  <%= form.label :photo, "Picture", class: "required" %>
   <%= form.file_field :photo, accept: "image/*", required: true %>
-  <%= form.label :category %>
+  <%= form.label :category, class: "required" %>
   <%= form.text_field :category, required: true %>
-  <%= form.label :found_place, "Found place" %>
+  <%= form.label :found_place, "Found place", class: "required" %>
   <%= form.text_field :found_place, required: true %>
-  <%= form.label :latitude %>
+  <%= form.label :latitude, class: "required" %>
   <%= form.number_field :latitude, step: "any", required: true %>
-  <%= form.label :longitude %>
+  <%= form.label :longitude, class: "required" %>
   <%= form.number_field :longitude, step: "any", required: true %>
   <%= form.label :owner_name, "Name" %>
   <%= form.text_field :owner_name %>
@@ -27,7 +27,7 @@
   <%= form.text_field :storage_place %>
   <%= form.label :staff_note, "Staff note" %>
   <%= form.text_area :staff_note %>
-  <%= form.label :found_on, "Found on" %>
+  <%= form.label :found_on, "Found on", class: "required" %>
   <%= form.date_field :found_on, required: true %>
   <%= form.label :claim_window_ends_at, "Claim window ends" %>
   <%= form.datetime_local_field :claim_window_ends_at %>

@@ -25,11 +25,11 @@
   <% if current_user %>
     <h2>Claim this item</h2>
     <%= form_with url: item_claims_path(@item), scope: :claim do |form| %>
-      <%= form.label :email, "Email" %>
+      <%= form.label :email, "Email", class: "required" %>
       <%= form.email_field :email, value: current_user.email, required: true %>
-      <%= form.label :student_id, "Student ID" %>
+      <%= form.label :student_id, "Student ID", class: "required" %>
       <%= form.text_field :student_id, required: true %>
-      <%= form.label :evidence, "Evidence" %>
+      <%= form.label :evidence, "Evidence", class: "required" %>
       <%= form.text_area :evidence, required: true %>
       <%= form.submit "Submit claim" %>
     <% end %>

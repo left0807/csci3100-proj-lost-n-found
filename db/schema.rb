@@ -112,6 +112,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_150000) do
     t.bigint "facility_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "verified", default: true, null: false
+    t.string "verification_code"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["facility_id"], name: "index_users_on_facility_id"
   end
