@@ -22,4 +22,19 @@ class Facility < ApplicationRecord
   def self.grouped_choices(facilities = order(:id))
     facilities.group_by(&:group_label).map { |label, rows| [ label, rows.map { |facility| [ facility.option_label, facility.id ] } ] }
   end
+
+  def self.stamps
+    waiting = Item.where(status: %w[available claim_pending]).group(:facility_id).count
+    where(id: waiting.keys).where.not(latitude: nil).where.not(longitude: nil).map do |facility|
+      stamp = {
+        label: facility.option_label,
+        count: waiting[facility.id],
+        latitude: facility.latitude.to_s("F"),
+        longitude: facility.longitude.to_s("F"),
+        items_path: Rails.application.routes.url_helpers.items_path(facility_id: facility.id)
+      }
+      stamp[:code] = facility.code if facility.code.present?
+      stamp
+    end
+  end
 end

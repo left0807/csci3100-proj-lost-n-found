@@ -3,21 +3,7 @@
 
 <h1>CUHK places</h1>
 <div id="campus-map" style="height: 28rem; margin-bottom: 1rem;"></div>
-<div id="stamp-records" hidden>
-<% @stamps.each do |stamp| %>
-  <p class="facility-stamp"
-    data-label="<%= stamp[:label] %>"
-    <% if stamp[:code] %>data-code="<%= stamp[:code] %>"<% end %>
-    data-count="<%= stamp[:count] %>"
-    data-latitude="<%= stamp[:latitude] %>"
-    data-longitude="<%= stamp[:longitude] %>"
-    data-items-path="<%= stamp[:items_path] %>">
-    <%= stamp[:label] %>
-    <span class="facility-count"><%= stamp[:count] %></span>
-    <%= link_to "View found items", stamp[:items_path] %>
-  </p>
-<% end %>
-</div>
+<script type="application/json" id="stamps"><%= raw json_escape(@stamps.to_json) %></script>
 
 <script>
 (function () {
@@ -28,17 +14,14 @@
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   }).addTo(map);
 
-  document.querySelectorAll("#stamp-records > p").forEach(function (el) {
-    var count = el.dataset.count;
-    var lat = parseFloat(el.dataset.latitude);
-    var lng = parseFloat(el.dataset.longitude);
+  JSON.parse(document.getElementById("stamps").textContent).forEach(function (stamp) {
     var icon = L.divIcon({
       className: "stamp-icon",
-      html: '<span class="stamp-badge">' + count + "</span>",
+      html: '<span class="stamp-badge">' + stamp.count + "</span>",
       iconSize: null
     });
-    var marker = L.marker([lat, lng], { icon: icon }).addTo(map);
-    marker.bindPopup(el.dataset.label + '<br><a href="' + el.dataset.itemsPath + '">View found items</a>');
+    var marker = L.marker([parseFloat(stamp.latitude), parseFloat(stamp.longitude)], { icon: icon }).addTo(map);
+    marker.bindPopup(stamp.label + '<br><a href="' + stamp.items_path + '">View found items</a>');
   });
 })();
 </script>

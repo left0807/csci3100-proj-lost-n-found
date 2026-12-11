@@ -20,6 +20,7 @@ RSpec.describe "CUHK places", type: :request do
     expect(response.body).to include("OpenStreetMap")
     expect(response.body).to include("22.42")
     expect(response.body).to include("114.21")
+    expect(stamp_list).to eq([])
   end
 
   it "shows one stamp at the facility position with the name and the count" do
@@ -30,12 +31,22 @@ RSpec.describe "CUHK places", type: :request do
 
     get places_path
 
-    expect(response.body.scan("facility-stamp").size).to eq(1)
-    expect(response.body).to include("University Library")
-    expect(response.body).to include('data-count="2"')
-    expect(response.body).to include('data-latitude="22.419544"')
-    expect(response.body).to include('data-longitude="114.204777"')
-    expect(response.body).to include(items_path(facility_id: library.id))
+    stamps = stamp_list
+    expect(stamps.size).to eq(1)
+    expect(stamps.first).to eq(
+      "label" => "University Library",
+      "count" => 2,
+      "latitude" => "22.419544",
+      "longitude" => "114.204777",
+      "items_path" => items_path(facility_id: library.id)
+    )
+    expect(response.body).not_to include("data-label")
+    expect(response.body).not_to include("data-code")
+    expect(response.body).not_to include("data-count")
+    expect(response.body).not_to include("data-latitude")
+    expect(response.body).not_to include("data-longitude")
+    expect(response.body).not_to include("data-items-path")
+    expect(response.body).not_to include("facility-stamp")
   end
 
   it "shows the building code and Chinese name on a stamp when the facility has them" do
@@ -45,9 +56,18 @@ RSpec.describe "CUHK places", type: :request do
 
     get places_path
 
-    expect(response.body).to include('data-code="H3"')
-    expect(response.body).to include("大學圖書館")
-    expect(response.body).to include(items_path(facility_id: library.id))
+    stamps = stamp_list
+    expect(stamps.size).to eq(1)
+    expect(stamps.first).to include(
+      "label" => "H3 UNIVERSITY LIBRARY 大學圖書館",
+      "code" => "H3",
+      "count" => 1,
+      "latitude" => "22.419544",
+      "longitude" => "114.204777",
+      "items_path" => items_path(facility_id: library.id)
+    )
+    expect(response.body).not_to include("CENTRAL CAMPUS")
+    expect(response.body).not_to include("中央校園")
   end
 
   it "leaves a collected item out of the count" do
@@ -59,9 +79,15 @@ RSpec.describe "CUHK places", type: :request do
 
     get places_path
 
-    expect(response.body).to include('data-count="2"')
-    expect(response.body).to include('data-latitude="22.419544"')
-    expect(response.body).to include('data-longitude="114.204777"')
+    expect(stamp_list).to eq([
+      {
+        "label" => "University Library",
+        "count" => 2,
+        "latitude" => "22.419544",
+        "longitude" => "114.204777",
+        "items_path" => items_path(facility_id: library.id)
+      }
+    ])
   end
 
   it "counts an available item and a claim-pending item" do
@@ -72,9 +98,15 @@ RSpec.describe "CUHK places", type: :request do
 
     get places_path
 
-    expect(response.body).to include('data-count="2"')
-    expect(response.body).to include('data-latitude="22.419544"')
-    expect(response.body).to include('data-longitude="114.204777"')
+    expect(stamp_list).to eq([
+      {
+        "label" => "University Library",
+        "count" => 2,
+        "latitude" => "22.419544",
+        "longitude" => "114.204777",
+        "items_path" => items_path(facility_id: library.id)
+      }
+    ])
   end
 
   it "omits a facility with no outstanding items" do
@@ -88,6 +120,7 @@ RSpec.describe "CUHK places", type: :request do
 
     get places_path
 
+    expect(stamp_list.map { |stamp| [ stamp["label"], stamp["count"] ] }).to eq([ [ "University Library", 1 ] ])
     expect(response.body).to include("University Library")
     expect(response.body).not_to include("Science Centre")
     expect(response.body).not_to include("Sports Centre")
@@ -109,7 +142,10 @@ RSpec.describe "CUHK places", type: :request do
 
     get places_path
 
-    expect(response.body).to include("University Library")
+    stamp = stamp_list.first
+    expect(stamp["label"]).to eq("University Library")
+    expect(stamp["count"]).to eq(1)
+    expect(stamp["items_path"]).to eq(items_path(facility_id: library.id))
     expect(response.body).not_to include("Chan Tai Man")
     expect(response.body).not_to include("1155236419")
     expect(response.body).not_to include("1155000001")
@@ -125,7 +161,8 @@ RSpec.describe "CUHK places", type: :request do
 
     get places_path
 
-    expect(response.body).not_to include("facility-stamp")
+    expect(stamp_list).to eq([])
+    expect(response.body).not_to include("University Library")
   end
 
   it "shows items at a second facility as a separate stamp" do
@@ -139,14 +176,26 @@ RSpec.describe "CUHK places", type: :request do
 
     get places_path
 
-    expect(response.body.scan("facility-stamp").size).to eq(2)
-    expect(response.body).to include("University Library")
-    expect(response.body).to include('data-count="2"')
-    expect(response.body).to include('data-latitude="22.419544"')
-    expect(response.body).to include('data-longitude="114.204777"')
-    expect(response.body).to include("Sports Centre")
-    expect(response.body).to include('data-count="1"')
-    expect(response.body).to include('data-latitude="22.418594"')
-    expect(response.body).to include('data-longitude="114.211111"')
+    expect(stamp_list).to contain_exactly(
+      {
+        "label" => "University Library",
+        "count" => 2,
+        "latitude" => "22.419544",
+        "longitude" => "114.204777",
+        "items_path" => items_path(facility_id: library.id)
+      },
+      {
+        "label" => "Sports Centre",
+        "count" => 1,
+        "latitude" => "22.418594",
+        "longitude" => "114.211111",
+        "items_path" => items_path(facility_id: sports.id)
+      }
+    )
+  end
+
+  def stamp_list
+    json = response.body[/<script type="application\/json"[^>]*>(.*?)<\/script>/m, 1]
+    JSON.parse(json)
   end
 end
