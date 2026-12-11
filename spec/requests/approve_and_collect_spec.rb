@@ -158,6 +158,7 @@ RSpec.describe "Approve and collect", type: :request do
     post session_path, params: { email: staff.email, password: "password" }
     get notifications_path
 
+    expect(response.body).to include("Claim on item ##{item.id}")
     expect(response.body).to include("Further claim")
   end
 end

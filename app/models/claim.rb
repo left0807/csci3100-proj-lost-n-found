@@ -20,13 +20,8 @@ class Claim < ApplicationRecord
       claim = item.claims.create!(user:, email:, student_id:, evidence:, status: "open")
       item.update!(status: "claim_pending")
       # ponytail: in-app notice. Add email if staff are not looking at this site.
-      if item.claims.count > 1
-        Notification.create!(
-          facility: item.facility,
-          item: item,
-          message: "Further claim on item ##{item.id}"
-        )
-      end
+      message = item.claims.count > 1 ? "Further claim on item ##{item.id}" : "Claim on item ##{item.id}"
+      Notification.create!(facility: item.facility, item: item, message: message)
       claim
     end
   end
