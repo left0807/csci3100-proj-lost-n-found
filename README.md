@@ -10,13 +10,15 @@ Course demonstration for CSCI 3100. Not an official CUHK service.
 
 **Deployed site:** https://csci3100-proj-lost-n-found-ruddy.vercel.app/
 
-**Stack:** Ruby 3.4.10, Rails 8.1, PostgreSQL, RSpec, Cucumber, SimpleCov. Passwords use `has_secure_password`.
+**Stack:** Ruby 3.4.10, Bundler 4.0.21, Rails 8.1.4, PostgreSQL 16, RSpec, Cucumber, SimpleCov. Passwords use `has_secure_password`.
 
 ## What it does
 
-- Staff of a facility log a found item: description, picture, category, found place, and optional name and student ID. Storage place and the staff note stay on the staff page. The GPS belongs to the facility.
+- Staff of a facility log a found item: description, picture, category, found place, and optional name and 10-digit CUHK student ID. Storage place and the staff note stay on the staff page. The GPS belongs to the facility.
 - The public page shows the description, picture, category, date, facility, found place, the facility GPS, and status. A name is shown as the first letter of each part. A student ID keeps the first two and last two characters. The picture alt text is the description, not the name or student ID.
-- Anyone can search the public listing by keyword, facility, category, and status. A logged-in user can then claim an available or claim-pending item. The claim stores their email, student ID, and evidence. Those stay off the public page and are visible only to staff of that facility.
+- Anyone can search the public listing by keyword, facility, category, and status, or browse the **Places** campus map (`/places`) showing facilities with outstanding found items.
+- Users sign up with a CUHK email (`@link.cuhk.edu.hk` or `@cuhk.edu.hk`) and simulated verification code, choosing either the student role or staff for one or more facilities.
+- A logged-in user can claim an available or claim-pending item. The claim stores their email, 10-digit integer student ID, and evidence. Those stay off the public page and are visible only to staff of that facility.
 - Every claim marks the item claim pending and leaves a notice for that facility's staff. Approving a claim leaves a notice asking that student to collect the item.
 - Staff set the claim window. An item that has a name can end that window immediately. After the window, new claims are refused.
 - Staff approve one claim. The other claims do not succeed. Staff can mark the item collected only after that approval. A collected item takes no further claims. Claim records stay in the database.
@@ -53,12 +55,17 @@ bin/rails server
 ## Tests and coverage
 
 ```sh
+bin/rails db:test:prepare
 bundle exec rspec
 bundle exec cucumber
 bundle exec ruby script/check_coverage.rb
 ```
 
-Or `bin/ci`. SimpleCov merges the RSpec and Cucumber runs and requires 80% line coverage of application code. The HTML report is `coverage/index.html`.
+Or `bin/rails db:test:prepare && bin/ci`.
+
+- **Suite:** 41 RSpec unit/request examples and 4 Cucumber acceptance scenarios (42 steps).
+- **Coverage:** **97.79% line coverage** (266 / 272 lines).
+- **Method:** SimpleCov (`"rails"` profile in `spec/start_coverage.rb`) merges the RSpec and Cucumber runs via `script/check_coverage.rb`, excluding unused `/jobs/`, `/channels/`, and `/mailers/`, and enforces a minimum of 80% line coverage. The HTML report is written to `coverage/index.html`.
 
 GitHub Actions runs those same steps on every push and pull request. The run for the commit submitted for grading is the matching run on [CI](https://github.com/left0807/csci3100-proj-lost-n-found/actions/workflows/ci.yml).
 
