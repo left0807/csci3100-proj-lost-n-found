@@ -112,7 +112,7 @@ Then("a further claim is rejected") do
   visit item_path(@item)
   expect(page).to have_no_button("Submit claim")
   expect {
-    Claim.file!(item: @item, user: student, email: "three@demo.test", student_id: "3", evidence: "late")
+    Claim.file!(item: @item, user: student, email: "three@demo.test", student_id: "1155000003", evidence: "late")
   }.to raise_error(Claim::NotAllowed)
 end
 

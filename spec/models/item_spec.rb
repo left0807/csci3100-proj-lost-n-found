@@ -8,6 +8,19 @@ RSpec.describe Item do
     expect(item.public_owner_student_id).to eq("11******99")
   end
 
+  it "validates optional owner student ID as a 10-digit integer" do
+    staff = make_staff(make_facility)
+    expect(make_item(staff, owner_student_id: "")).to be_valid
+    expect(make_item(staff, owner_student_id: " 1155000099 ").owner_student_id).to eq("1155000099")
+
+    %w[abc 115500009 11550000999 -115500009 11550000.9].each do |invalid_id|
+      item = make_item(staff)
+      item.owner_student_id = invalid_id
+      expect(item).not_to be_valid
+      expect(item.errors.full_messages).to include("Student ID must be a 10-digit integer")
+    end
+  end
+
   it "filters by keyword, facility, category, and status" do
     library = make_facility("University Library")
     sports = make_facility("Sports Centre")

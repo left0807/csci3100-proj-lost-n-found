@@ -17,7 +17,7 @@ RSpec.describe Claim do
     item.update!(claim_window_ends_at: 1.minute.ago)
 
     expect {
-      Claim.file!(item:, user: student, email: "a@b.co", student_id: "1", evidence: "x")
+      Claim.file!(item:, user: student, email: "a@b.co", student_id: "1155000001", evidence: "x")
     }.to raise_error(Claim::NotAllowed)
 
     named = make_item(staff, owner_name: "Chan Tai Man", description: "Keys")
@@ -26,10 +26,21 @@ RSpec.describe Claim do
     expect { item.end_claim_window_now! }.to raise_error(Item::NotAllowed)
   end
 
+  it "requires a 10-digit integer student ID" do
+    %w[abc 115500009 11550000999 -115500009 11550000.9 11550000ab].each do |invalid_id|
+      expect {
+        Claim.file!(item:, user: student, email: "owner@demo.test", student_id: invalid_id, evidence: "sticker")
+      }.to raise_error(ActiveRecord::RecordInvalid, /Student ID must be a 10-digit integer/)
+    end
+
+    claim = Claim.file!(item:, user: student, email: "owner@demo.test", student_id: " 1155000099 ", evidence: "sticker")
+    expect(claim.student_id).to eq("1155000099")
+  end
+
   it "allows only one successful claim and notifies staff of a further claim" do
     other = make_student("other@demo.test")
-    first = Claim.file!(item:, user: student, email: "a@b.co", student_id: "11", evidence: "one")
-    second = Claim.file!(item:, user: other, email: "b@b.co", student_id: "22", evidence: "two")
+    first = Claim.file!(item:, user: student, email: "a@b.co", student_id: "1155000011", evidence: "one")
+    second = Claim.file!(item:, user: other, email: "b@b.co", student_id: "1155000022", evidence: "two")
 
     first.approve!(staff)
 

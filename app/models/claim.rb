@@ -2,14 +2,18 @@ class Claim < ApplicationRecord
   class NotAllowed < StandardError; end
 
   STATUSES = %w[open approved unsuccessful].freeze
+  STUDENT_ID_FORMAT = /\A\d{10}\z/
 
   belongs_to :item
   belongs_to :user
 
   scope :approved, -> { where(status: "approved") }
 
+  before_validation { self.student_id = student_id.to_s.strip }
+
   validates :email, :student_id, :evidence, presence: true
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :student_id, format: { with: STUDENT_ID_FORMAT, message: "must be a 10-digit integer" }, allow_blank: true
   validates :status, inclusion: { in: STATUSES }
 
   def self.file!(item:, user:, email:, student_id:, evidence:)

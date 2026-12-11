@@ -5,9 +5,9 @@ RSpec.describe "Approve and collect", type: :request do
     facility = make_facility
     staff = make_staff(facility)
     item = make_item(staff)
-    first = Claim.file!(item:, user: make_student("first@demo.test"), email: "first@demo.test", student_id: "1", evidence: "one")
+    first = Claim.file!(item:, user: make_student("first@demo.test"), email: "first@demo.test", student_id: "1155000001", evidence: "one")
     first.approve!(staff)
-    Claim.file!(item:, user: make_student("later@demo.test"), email: "later@demo.test", student_id: "2", evidence: "two")
+    Claim.file!(item:, user: make_student("later@demo.test"), email: "later@demo.test", student_id: "1155000002", evidence: "two")
 
     post session_path, params: { email: staff.email, password: "password" }
     get manage_item_path(item)
@@ -20,8 +20,8 @@ RSpec.describe "Approve and collect", type: :request do
     facility = make_facility
     staff = make_staff(facility)
     item = make_item(staff)
-    first = Claim.file!(item:, user: make_student("one@demo.test"), email: "one@demo.test", student_id: "11", evidence: "one")
-    second = Claim.file!(item:, user: make_student("two@demo.test"), email: "two@demo.test", student_id: "22", evidence: "two")
+    first = Claim.file!(item:, user: make_student("one@demo.test"), email: "one@demo.test", student_id: "1155000011", evidence: "one")
+    second = Claim.file!(item:, user: make_student("two@demo.test"), email: "two@demo.test", student_id: "1155000022", evidence: "two")
 
     post session_path, params: { email: staff.email, password: "password" }
     get manage_item_path(item)
@@ -47,9 +47,9 @@ RSpec.describe "Approve and collect", type: :request do
     facility = make_facility
     staff = make_staff(facility)
     item = make_item(staff)
-    claim = Claim.file!(item:, user: make_student("owner@demo.test"), email: "owner@demo.test", student_id: "11", evidence: "sticker")
+    claim = Claim.file!(item:, user: make_student("owner@demo.test"), email: "owner@demo.test", student_id: "1155000011", evidence: "sticker")
     claim.approve!(staff)
-    later = Claim.file!(item:, user: make_student("later@demo.test"), email: "later@demo.test", student_id: "22", evidence: "two")
+    later = Claim.file!(item:, user: make_student("later@demo.test"), email: "later@demo.test", student_id: "1155000022", evidence: "two")
 
     post session_path, params: { email: staff.email, password: "password" }
     patch approve_item_claim_path(item, claim)
@@ -66,9 +66,9 @@ RSpec.describe "Approve and collect", type: :request do
     facility = make_facility
     staff = make_staff(facility)
     item = make_item(staff)
-    approved = Claim.file!(item:, user: make_student("one@demo.test"), email: "one@demo.test", student_id: "11", evidence: "one")
+    approved = Claim.file!(item:, user: make_student("one@demo.test"), email: "one@demo.test", student_id: "1155000011", evidence: "one")
     approved.approve!(staff)
-    later = Claim.file!(item:, user: make_student("later@demo.test"), email: "later@demo.test", student_id: "22", evidence: "two")
+    later = Claim.file!(item:, user: make_student("later@demo.test"), email: "later@demo.test", student_id: "1155000022", evidence: "two")
 
     post session_path, params: { email: staff.email, password: "password" }
     patch approve_item_claim_path(item, later)
@@ -86,7 +86,7 @@ RSpec.describe "Approve and collect", type: :request do
     facility = make_facility
     staff = make_staff(facility)
     item = make_item(staff)
-    claim = Claim.file!(item:, user: make_student, email: "owner@demo.test", student_id: "11", evidence: "sticker")
+    claim = Claim.file!(item:, user: make_student, email: "owner@demo.test", student_id: "1155000011", evidence: "sticker")
 
     post session_path, params: { email: staff.email, password: "password" }
     get manage_item_path(item)
@@ -106,7 +106,7 @@ RSpec.describe "Approve and collect", type: :request do
     facility = make_facility
     staff = make_staff(facility)
     item = make_item(staff)
-    claim = Claim.file!(item:, user: make_student, email: "owner@demo.test", student_id: "11", evidence: "sticker")
+    claim = Claim.file!(item:, user: make_student, email: "owner@demo.test", student_id: "1155000011", evidence: "sticker")
     claim.approve!(staff)
 
     post session_path, params: { email: staff.email, password: "password" }
@@ -129,7 +129,7 @@ RSpec.describe "Approve and collect", type: :request do
     librarian = make_staff(library, "lib@demo.test")
     coach = make_staff(sports, "sports@demo.test")
     item = make_item(librarian)
-    claim = Claim.file!(item:, user: make_student, email: "a@b.co", student_id: "99", evidence: "mine")
+    claim = Claim.file!(item:, user: make_student, email: "a@b.co", student_id: "1155000099", evidence: "mine")
 
     post session_path, params: { email: coach.email, password: "password" }
 
@@ -181,8 +181,8 @@ RSpec.describe "Approve and collect", type: :request do
     facility = make_facility
     staff = make_staff(facility)
     item = make_item(staff)
-    Claim.file!(item:, user: make_student("one@demo.test"), email: "one@demo.test", student_id: "11", evidence: "one")
-    Claim.file!(item:, user: make_student("two@demo.test"), email: "two@demo.test", student_id: "22", evidence: "two")
+    Claim.file!(item:, user: make_student("one@demo.test"), email: "one@demo.test", student_id: "1155000011", evidence: "one")
+    Claim.file!(item:, user: make_student("two@demo.test"), email: "two@demo.test", student_id: "1155000022", evidence: "two")
 
     post session_path, params: { email: staff.email, password: "password" }
     get notifications_path

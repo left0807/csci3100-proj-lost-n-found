@@ -20,7 +20,7 @@
   <%= form.label :owner_name, "Name" %>
   <%= form.text_field :owner_name %>
   <%= form.label :owner_student_id, "Student ID" %>
-  <%= form.text_field :owner_student_id %>
+  <%= form.text_field :owner_student_id, inputmode: "numeric", pattern: '\d{10}', maxlength: 10, title: "10-digit CUHK student ID" %>
   <%= form.label :storage_place, "Storage place" %>
   <%= form.text_field :storage_place %>
   <%= form.label :staff_note, "Staff note" %>

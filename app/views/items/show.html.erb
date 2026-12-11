@@ -30,7 +30,7 @@
       <%= form.label :email, "Email", class: "required" %>
       <%= form.email_field :email, value: current_user.email, required: true %>
       <%= form.label :student_id, "Student ID", class: "required" %>
-      <%= form.text_field :student_id, required: true %>
+      <%= form.text_field :student_id, required: true, inputmode: "numeric", pattern: '\d{10}', maxlength: 10, title: "10-digit CUHK student ID" %>
       <%= form.label :evidence, "Evidence", class: "required" %>
       <%= form.text_area :evidence, required: true %>
       <%= form.submit "Submit claim" %>

@@ -10,9 +10,13 @@ class Item < ApplicationRecord
   has_many :notifications, dependent: :destroy
   has_one_attached :photo
 
-  before_validation { self.status = "available" if status.blank? }
+  before_validation do
+    self.status = "available" if status.blank?
+    self.owner_student_id = owner_student_id.to_s.strip.presence
+  end
 
   validates :description, :category, :found_place, :found_on, presence: true
+  validates :owner_student_id, format: { with: Claim::STUDENT_ID_FORMAT, message: "must be a 10-digit integer" }, allow_blank: true
   validates :status, inclusion: { in: STATUSES }
   validate :photo_required
 

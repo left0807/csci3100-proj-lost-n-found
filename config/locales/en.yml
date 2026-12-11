@@ -29,3 +29,9 @@
 
 en:
   hello: "Hello world"
+  activerecord:
+    attributes:
+      claim:
+        student_id: "Student ID"
+      item:
+        owner_student_id: "Student ID"

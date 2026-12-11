@@ -7,7 +7,7 @@ RSpec.describe "Staff permission", type: :request do
     librarian = make_staff(library, "lib@demo.test")
     coach = make_staff(sports, "sports@demo.test")
     item = make_item(librarian)
-    claim = Claim.file!(item:, user: make_student, email: "a@b.co", student_id: "99", evidence: "mine")
+    claim = Claim.file!(item:, user: make_student, email: "a@b.co", student_id: "1155000099", evidence: "mine")
 
     post session_path, params: { email: coach.email, password: "password" }
 
