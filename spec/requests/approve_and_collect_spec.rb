@@ -154,7 +154,7 @@ RSpec.describe "Approve and collect", type: :request do
     student = make_student
     other = make_student("other@demo.test")
     item = make_item(staff)
-    claim = Claim.file!(item:, user: student, email: student.email, student_id: "11", evidence: "sticker")
+    claim = Claim.file!(item:, user: student, email: student.email, student_id: "1155000011", evidence: "sticker")
 
     post session_path, params: { email: staff.email, password: "password" }
     get notifications_path
