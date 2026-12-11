@@ -50,6 +50,10 @@ end
   end
 end
 
+campus_staff = User.find_or_initialize_by(email: "campus.staff@demo.test")
+campus_staff.password = "password" if campus_staff.new_record?
+campus_staff.update!(role: "staff", name: "Campus Staff", facilities: Facility.where.not(area_en: ""))
+
 library_staff = User.find_by!(email: "library.staff@demo.test")
 sports_staff = User.find_by!(email: "sports.staff@demo.test")
 
