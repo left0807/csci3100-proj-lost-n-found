@@ -24,24 +24,24 @@ RSpec.describe "CUHK places", type: :request do
     expect(response.body).to include("114.21")
   end
 
-  it "shows one stamp with the facility name, the count, and the mean position of two outstanding items" do
-    library = make_facility("University Library")
+  it "shows one stamp at the facility position with the name and the count" do
+    library = make_facility("University Library", latitude: 22.419544, longitude: 114.204777)
     staff = make_staff(library)
-    make_item(staff, latitude: "22.420", longitude: "114.200")
-    make_item(staff, latitude: "22.430", longitude: "114.210")
+    make_item(staff)
+    make_item(staff, description: "Black wallet")
 
     get places_path
 
     expect(response.body.scan("facility-stamp").size).to eq(1)
     expect(response.body).to include("University Library")
     expect(response.body).to include('data-count="2"')
-    expect(response.body).to include('data-latitude="22.425"')
-    expect(response.body).to include('data-longitude="114.205"')
+    expect(response.body).to include('data-latitude="22.419544"')
+    expect(response.body).to include('data-longitude="114.204777"')
     expect(response.body).to include(items_path(facility_id: library.id))
   end
 
   it "shows the building code and Chinese name on a stamp when the facility has them" do
-    library = Facility.create!(name: "UNIVERSITY LIBRARY", code: "H3", name_zh: "大學圖書館", area_en: "CENTRAL CAMPUS", area_zh: "中央校園")
+    library = Facility.create!(name: "UNIVERSITY LIBRARY", code: "H3", name_zh: "大學圖書館", area_en: "CENTRAL CAMPUS", area_zh: "中央校園", latitude: 22.419544, longitude: 114.204777)
     staff = make_staff(library)
     make_item(staff)
 
@@ -52,41 +52,41 @@ RSpec.describe "CUHK places", type: :request do
     expect(response.body).to include(items_path(facility_id: library.id))
   end
 
-  it "leaves a collected item out of the count and the mean" do
-    library = make_facility("University Library")
+  it "leaves a collected item out of the count" do
+    library = make_facility("University Library", latitude: 22.419544, longitude: 114.204777)
     staff = make_staff(library)
-    make_item(staff, latitude: "22.420", longitude: "114.200")
-    make_item(staff, latitude: "22.430", longitude: "114.210")
-    make_item(staff, status: "collected", latitude: "10.000", longitude: "20.000")
+    make_item(staff)
+    make_item(staff, description: "Black wallet")
+    make_item(staff, status: "collected", description: "Red jacket")
 
     get places_path
 
     expect(response.body).to include('data-count="2"')
-    expect(response.body).to include('data-latitude="22.425"')
-    expect(response.body).to include('data-longitude="114.205"')
+    expect(response.body).to include('data-latitude="22.419544"')
+    expect(response.body).to include('data-longitude="114.204777"')
   end
 
   it "counts an available item and a claim-pending item" do
-    library = make_facility("University Library")
+    library = make_facility("University Library", latitude: 22.419544, longitude: 114.204777)
     staff = make_staff(library)
-    make_item(staff, latitude: "22.420", longitude: "114.200", status: "available")
-    make_item(staff, latitude: "22.430", longitude: "114.210", status: "claim_pending")
+    make_item(staff, status: "available")
+    make_item(staff, description: "Black wallet", status: "claim_pending")
 
     get places_path
 
     expect(response.body).to include('data-count="2"')
-    expect(response.body).to include('data-latitude="22.425"')
-    expect(response.body).to include('data-longitude="114.205"')
+    expect(response.body).to include('data-latitude="22.419544"')
+    expect(response.body).to include('data-longitude="114.204777"')
   end
 
   it "omits a facility with no outstanding items" do
     library = make_facility("University Library")
     make_facility("Science Centre")
-    closed = make_facility("Sports Centre")
+    closed = make_facility("Sports Centre", latitude: 22.1, longitude: 114.1)
     librarian = make_staff(library, "lib@demo.test")
     coach = make_staff(closed, "sports@demo.test")
-    make_item(librarian, latitude: "22.420", longitude: "114.200")
-    make_item(coach, status: "collected", latitude: "22.100", longitude: "114.100")
+    make_item(librarian)
+    make_item(coach, status: "collected")
 
     get places_path
 
@@ -120,25 +120,35 @@ RSpec.describe "CUHK places", type: :request do
     expect(response.body).not_to include("blue sticker on the lid")
   end
 
+  it "omits a facility that has items but no position" do
+    library = Facility.create!(name: "University Library")
+    staff = make_staff(library)
+    make_item(staff)
+
+    get places_path
+
+    expect(response.body).not_to include("facility-stamp")
+  end
+
   it "shows items at a second facility as a separate stamp" do
-    library = make_facility("University Library")
-    sports = make_facility("Sports Centre")
+    library = make_facility("University Library", latitude: 22.419544, longitude: 114.204777)
+    sports = make_facility("Sports Centre", latitude: 22.418594, longitude: 114.211111)
     librarian = make_staff(library, "lib@demo.test")
     coach = make_staff(sports, "sports@demo.test")
-    make_item(librarian, latitude: "22.420", longitude: "114.200")
-    make_item(librarian, latitude: "22.430", longitude: "114.210")
-    make_item(coach, latitude: "22.101", longitude: "114.303")
+    make_item(librarian)
+    make_item(librarian, description: "Black wallet")
+    make_item(coach)
 
     get places_path
 
     expect(response.body.scan("facility-stamp").size).to eq(2)
     expect(response.body).to include("University Library")
     expect(response.body).to include('data-count="2"')
-    expect(response.body).to include('data-latitude="22.425"')
-    expect(response.body).to include('data-longitude="114.205"')
+    expect(response.body).to include('data-latitude="22.419544"')
+    expect(response.body).to include('data-longitude="114.204777"')
     expect(response.body).to include("Sports Centre")
     expect(response.body).to include('data-count="1"')
-    expect(response.body).to include('data-latitude="22.101"')
-    expect(response.body).to include('data-longitude="114.303"')
+    expect(response.body).to include('data-latitude="22.418594"')
+    expect(response.body).to include('data-longitude="114.211111"')
   end
 end

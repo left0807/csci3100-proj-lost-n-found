@@ -1,6 +1,6 @@
 module Records
-  def make_facility(name = "University Library")
-    Facility.create!(name: name)
+  def make_facility(name = "University Library", **attrs)
+    Facility.create!({ name: name, latitude: 22.419, longitude: 114.207 }.merge(attrs))
   end
 
   def make_staff(facility, email = "staff@demo.test")
@@ -18,8 +18,6 @@ module Records
       description: "Blue bottle",
       category: "Bottle",
       found_place: "2/F",
-      latitude: 22.419,
-      longitude: 114.207,
       storage_place: "Cage A",
       staff_note: "private note",
       found_on: Date.current,

@@ -14,6 +14,8 @@ end
 
 library = Facility.find_by!(name: "UNIVERSITY LIBRARY", area_en: "CENTRAL CAMPUS")
 sports = Facility.find_by!(name: "UNIVERSITY SPORTS CENTRE", area_en: "CENTRAL CAMPUS")
+library.update!(latitude: 22.419544, longitude: 114.204777)
+sports.update!(latitude: 22.418594, longitude: 114.211111)
 
 {
   "University Library" => library,
@@ -55,8 +57,6 @@ unless Item.exists?(description: "Black wallet")
     description: "Black wallet",
     category: "Wallet",
     found_place: "Learning Garden",
-    latitude: 22.419722,
-    longitude: 114.206944,
     owner_name: "Chan Tai Man",
     owner_student_id: "1155236419",
     storage_place: "Cage A",
@@ -73,8 +73,6 @@ unless Item.exists?(description: "Blue water bottle")
     description: "Blue water bottle",
     category: "Bottle",
     found_place: "Court 2",
-    latitude: 22.417800,
-    longitude: 114.210200,
     storage_place: "Sports desk",
     staff_note: "No name on it.",
     found_on: Date.current,

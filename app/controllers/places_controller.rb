@@ -1,12 +1,13 @@
 class PlacesController < ApplicationController
   def index
-    @stamps = Item.where(status: %w[available claim_pending]).includes(:facility).group_by(&:facility).map do |facility, items|
+    counts = Item.where(status: %w[available claim_pending]).group(:facility_id).count
+    @stamps = Facility.where(id: counts.keys).where.not(latitude: nil).where.not(longitude: nil).map do |facility|
       {
         label: facility.option_label,
         code: facility.code.presence,
-        count: items.size,
-        latitude: items.sum(&:latitude) / items.size,
-        longitude: items.sum(&:longitude) / items.size,
+        count: counts[facility.id],
+        latitude: facility.latitude.to_s("F"),
+        longitude: facility.longitude.to_s("F"),
         items_path: items_path(facility_id: facility.id)
       }
     end

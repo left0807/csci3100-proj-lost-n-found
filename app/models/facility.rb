@@ -8,6 +8,8 @@ class Facility < ApplicationRecord
   attribute :name_zh, :string, default: ""
 
   validates :name, presence: true, uniqueness: { scope: :area_en }
+  validates :latitude, numericality: { greater_than_or_equal_to: -90, less_than_or_equal_to: 90 }, allow_nil: true
+  validates :longitude, numericality: { greater_than_or_equal_to: -180, less_than_or_equal_to: 180 }, allow_nil: true
 
   def option_label
     [ code, name, name_zh.presence ].compact.join(" ")

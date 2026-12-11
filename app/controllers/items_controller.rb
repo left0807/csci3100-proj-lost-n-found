@@ -70,7 +70,7 @@ class ItemsController < ApplicationController
 
     def item_params
       params.require(:item).permit(
-        :facility_id, :description, :photo, :category, :found_place, :latitude, :longitude,
+        :facility_id, :description, :photo, :category, :found_place,
         :owner_name, :owner_student_id, :storage_place, :staff_note, :found_on,
         :claim_window_ends_at
       )
