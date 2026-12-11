@@ -30,10 +30,10 @@ Password for every account is `password`.
 
 | Email | Role | Facility |
 | --- | --- | --- |
-| library.staff@demo.test | staff | UNIVERSITY LIBRARY (H3) |
-| sports.staff@demo.test | staff | UNIVERSITY SPORTS CENTRE (H21) |
-| campus.staff@demo.test | staff | every facility in the campus directory |
-| student@demo.test | student | none |
+| library.staff@cuhk.edu.hk | staff | UNIVERSITY LIBRARY (H3) |
+| sports.staff@cuhk.edu.hk | staff | UNIVERSITY SPORTS CENTRE (H21) |
+| campus.staff@cuhk.edu.hk | staff | every facility in the campus directory |
+| student@cuhk.edu.hk | student | none |
 
 Library staff and sports staff cannot open each other's staff records. The campus account is a separate demo login that covers every facility.
 
@@ -63,8 +63,8 @@ bundle exec ruby script/check_coverage.rb
 
 Or `bin/rails db:test:prepare && bin/ci`.
 
-- **Suite:** 41 RSpec unit/request examples and 4 Cucumber acceptance scenarios (42 steps).
-- **Coverage:** **97.79% line coverage** (266 / 272 lines).
+- **Suite:** 43 RSpec unit/request examples and 4 Cucumber acceptance scenarios (42 steps).
+- **Coverage:** **95.70% line coverage** (290 / 303 lines).
 - **Method:** SimpleCov (`"rails"` profile in `spec/start_coverage.rb`) merges the RSpec and Cucumber runs via `script/check_coverage.rb`, excluding unused `/jobs/`, `/channels/`, and `/mailers/`, and enforces a minimum of 80% line coverage. The HTML report is written to `coverage/index.html`.
 
 GitHub Actions runs those same steps on every push and pull request. The run for the commit submitted for grading is the matching run on [CI](https://github.com/left0807/csci3100-proj-lost-n-found/actions/workflows/ci.yml).
@@ -79,7 +79,7 @@ The graded deployment is https://csci3100-proj-lost-n-found-ruddy.vercel.app/
 
 Vercel runs the app as a container from `Dockerfile.vercel`. The process listens on port 80. On boot it migrates and seeds. The page footer labels the site as a CSCI 3100 course demonstration and not an official CUHK service.
 
-Uploaded pictures use the local disk. Vercel stops the container after it is idle, so those files disappear. The demo pictures are reattached by `db:seed` on the next boot.
+Uploaded pictures in production are stored in PostgreSQL (`active_storage_files`) so they persist across container restarts.
 
 ## Reused material
 

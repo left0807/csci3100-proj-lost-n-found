@@ -42,10 +42,22 @@ sports = Facility.find_by!(name: "UNIVERSITY SPORTS CENTRE", area_en: "CENTRAL C
   old.destroy!
 end
 
+{
+  "library.staff@demo.test" => "library.staff@cuhk.edu.hk",
+  "sports.staff@demo.test" => "sports.staff@cuhk.edu.hk",
+  "campus.staff@demo.test" => "campus.staff@cuhk.edu.hk",
+  "student@demo.test" => "student@cuhk.edu.hk"
+}.each do |old_email, new_email|
+  old_user = User.find_by(email: old_email)
+  next unless old_user && !User.exists?(email: new_email)
+
+  old_user.update_column(:email, new_email)
+end
+
 [
-  [ "library.staff@demo.test", "staff", library, "Library Staff" ],
-  [ "sports.staff@demo.test", "staff", sports, "Sports Staff" ],
-  [ "student@demo.test", "student", nil, "Ada Student" ]
+  [ "library.staff@cuhk.edu.hk", "staff", library, "Library Staff" ],
+  [ "sports.staff@cuhk.edu.hk", "staff", sports, "Sports Staff" ],
+  [ "student@cuhk.edu.hk", "student", nil, "Ada Student" ]
 ].each do |email, role, facility, name|
   user = User.find_or_initialize_by(email: email)
   if user.new_record?
@@ -55,12 +67,12 @@ end
   end
 end
 
-campus_staff = User.find_or_initialize_by(email: "campus.staff@demo.test")
+campus_staff = User.find_or_initialize_by(email: "campus.staff@cuhk.edu.hk")
 campus_staff.password = "password" if campus_staff.new_record?
 campus_staff.update!(role: "staff", name: "Campus Staff", facilities: Facility.where.not(area_en: ""))
 
-library_staff = User.find_by!(email: "library.staff@demo.test")
-sports_staff = User.find_by!(email: "sports.staff@demo.test")
+library_staff = User.find_by!(email: "library.staff@cuhk.edu.hk")
+sports_staff = User.find_by!(email: "sports.staff@cuhk.edu.hk")
 
 def attach_photo(item, filename)
   photo = item.photo
