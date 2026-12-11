@@ -1,4 +1,5 @@
 require Rails.root.join("db/cuhk_places")
+require Rails.root.join("db/cuhk_coordinates")
 
 png = Rails.root.join("db/pixel.png")
 
@@ -12,10 +13,16 @@ if Facility.where.not(area_en: "").count != CUHK_PLACES.size
   end
 end
 
+CUHK_PLACES.each do |row|
+  facility = Facility.find_by!(name: row[:name_en], area_en: row[:area_en])
+  latitude, longitude = CUHK_COORDINATES.fetch([ row[:code], row[:name_en] ])
+  next if facility.latitude.to_f.round(6) == latitude && facility.longitude.to_f.round(6) == longitude
+
+  facility.update!(latitude: latitude, longitude: longitude)
+end
+
 library = Facility.find_by!(name: "UNIVERSITY LIBRARY", area_en: "CENTRAL CAMPUS")
 sports = Facility.find_by!(name: "UNIVERSITY SPORTS CENTRE", area_en: "CENTRAL CAMPUS")
-library.update!(latitude: 22.419544, longitude: 114.204777)
-sports.update!(latitude: 22.418594, longitude: 114.211111)
 
 {
   "University Library" => library,
