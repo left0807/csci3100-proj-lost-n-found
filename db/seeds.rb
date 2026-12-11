@@ -63,10 +63,11 @@ library_staff = User.find_by!(email: "library.staff@demo.test")
 sports_staff = User.find_by!(email: "sports.staff@demo.test")
 
 def attach_photo(item, filename)
-  return if item.photo.attached? && item.photo.blob.filename.to_s == filename
+  photo = item.photo
+  return if photo.attached? && photo.blob.filename.to_s == filename && photo.service.exist?(photo.key)
 
   item.photo.attach(
-    io: File.open(Rails.root.join("db/seed_photos", filename)),
+    io: File.open(Rails.root.join("db/seed_photos", filename), "rb"),
     filename: filename,
     content_type: "image/jpeg"
   )
