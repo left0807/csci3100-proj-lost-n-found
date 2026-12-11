@@ -14,7 +14,7 @@
   <%= form.label :role, "Role", class: "required" %>
   <%= form.select :role, [["Student", "student"], ["Staff", "staff"]], {}, required: true %>
   <%= form.label :facility_ids, "Facilities (staff only)", class: ("required" if @user.staff?) %>
-  <%= form.collection_select :facility_ids, Facility.order(:name), :id, :name, {}, { multiple: true, size: 8, required: @user.staff? } %>
+  <%= form.select :facility_ids, Facility.grouped_choices, {}, multiple: true, size: 12, required: @user.staff? %>
   <p>Hold Ctrl, or Command on a Mac, to select more than one.</p>
   <%= form.submit "Sign up" %>
 <% end %>

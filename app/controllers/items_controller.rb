@@ -3,7 +3,6 @@ class ItemsController < ApplicationController
   before_action :set_item, only: %i[show manage collect end_window]
 
   def index
-    @facilities = Facility.order(:name)
     @items = Item.filter(params.permit(:keyword, :facility_id, :category, :status))
   end
 

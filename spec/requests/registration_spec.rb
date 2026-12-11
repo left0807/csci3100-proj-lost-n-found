@@ -31,9 +31,6 @@ RSpec.describe "Sign up", type: :request do
   end
 
   it "requires a facility when the new account is staff" do
-    get new_registration_path
-    expect(response.body).to include("multiple")
-
     post registration_path, params: { user: { email: "lib@cuhk.edu.hk", password: "password", role: "staff" } }
     expect(response).to have_http_status(422)
 
@@ -41,5 +38,21 @@ RSpec.describe "Sign up", type: :request do
       user: { email: "lib@cuhk.edu.hk", password: "password", role: "staff", facility_ids: [ library.id ] }
     }
     expect(User.find_by!(email: "lib@cuhk.edu.hk").facilities).to eq([ library ])
+  end
+
+  it "groups campus places and stores every facility a staff member selects" do
+    central = Facility.create!(name: "UNIVERSITY LIBRARY", area_en: "CENTRAL CAMPUS", area_zh: "中央校園", code: "H3", name_zh: "大學圖書館")
+    eastern = Facility.create!(name: "WATER SPORTS CENTRE", area_en: "EASTERN CAMPUS", area_zh: "校園東區", code: "E4")
+
+    get new_registration_path
+    expect(response.body).to include("CENTRAL CAMPUS 中央校園")
+    expect(response.body).to include("EASTERN CAMPUS 校園東區")
+    expect(response.body).to include("H3 UNIVERSITY LIBRARY 大學圖書館")
+    expect(response.body).to include("multiple")
+
+    post registration_path, params: {
+      user: { email: "lib@cuhk.edu.hk", password: "password", role: "staff", facility_ids: [ central.id, eastern.id ] }
+    }
+    expect(User.find_by!(email: "lib@cuhk.edu.hk").facilities).to contain_exactly(central, eastern)
   end
 end

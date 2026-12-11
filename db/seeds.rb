@@ -5,8 +5,28 @@ png = Rails.root.join("db/pixel.png")
 # One boot at a time. Vercel starts a container per request, and two seeds insert the same place.
 ActiveRecord::Base.connection.execute("DO $$ BEGIN PERFORM pg_advisory_lock(31003100); END $$")
 
-library = Facility.find_or_create_by!(name: "University Library")
-sports = Facility.find_or_create_by!(name: "Sports Centre")
+if Facility.where.not(area_en: "").count != CUHK_PLACES.size
+  CUHK_PLACES.each do |row|
+    facility = Facility.find_or_initialize_by(area_en: row[:area_en], name: row[:name_en])
+    facility.update!(code: row[:code].presence, area_zh: row[:area_zh], name_zh: row[:name_zh].to_s)
+  end
+end
+
+library = Facility.find_by!(name: "UNIVERSITY LIBRARY", area_en: "CENTRAL CAMPUS")
+sports = Facility.find_by!(name: "UNIVERSITY SPORTS CENTRE", area_en: "CENTRAL CAMPUS")
+
+{
+  "University Library" => library,
+  "Sports Centre" => sports
+}.each do |old_name, current|
+  old = Facility.find_by(name: old_name, area_en: "")
+  next unless old
+
+  Item.where(facility_id: old.id).update_all(facility_id: current.id)
+  Notification.where(facility_id: old.id).update_all(facility_id: current.id)
+  old.users.clear
+  old.destroy!
+end
 
 [
   [ "library.staff@demo.test", "staff", library, "Library Staff" ],

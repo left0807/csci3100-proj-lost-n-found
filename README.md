@@ -24,8 +24,8 @@ Password for every account is `password`.
 
 | Email | Role | Facility |
 | --- | --- | --- |
-| library.staff@demo.test | staff | University Library |
-| sports.staff@demo.test | staff | Sports Centre |
+| library.staff@demo.test | staff | UNIVERSITY LIBRARY (H3) |
+| sports.staff@demo.test | staff | UNIVERSITY SPORTS CENTRE (H21) |
 | student@demo.test | student | none |
 
 Seeded items: a black wallet at the library (named) and a blue water bottle at the sports centre.
