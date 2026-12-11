@@ -9,14 +9,119 @@ RSpec.describe "CUHK places", type: :request do
     expect(CUHK_PLACES.size).to eq(182)
   end
 
-  it "shows both names" do
+  it "loads with no session and omits the area-grouped building directory" do
     Place.create!(code: "H3", area_en: "CENTRAL CAMPUS", area_zh: "中央校園", name_en: "UNIVERSITY LIBRARY", name_zh: "大學圖書館")
 
     get places_path
 
-    expect(response.body).to include("UNIVERSITY LIBRARY")
-    expect(response.body).to include("大學圖書館")
-    expect(response.body).to include("CENTRAL CAMPUS")
-    expect(response.body).to include("中央校園")
+    expect(response).to have_http_status(:ok)
+    expect(response.body).not_to include("CENTRAL CAMPUS")
+    expect(response.body).not_to include("中央校園")
+    expect(response.body).not_to include("大學圖書館")
+  end
+
+  it "shows one stamp with the facility name, the count, and the mean position of two outstanding items" do
+    library = make_facility("University Library")
+    staff = make_staff(library)
+    make_item(staff, latitude: "22.420", longitude: "114.200")
+    make_item(staff, latitude: "22.430", longitude: "114.210")
+
+    get places_path
+
+    expect(response.body.scan("facility-stamp").size).to eq(1)
+    expect(response.body).to include("University Library")
+    expect(response.body).to include('data-count="2"')
+    expect(response.body).to include('data-latitude="22.425"')
+    expect(response.body).to include('data-longitude="114.205"')
+  end
+
+  it "leaves a collected item out of the count and the mean" do
+    library = make_facility("University Library")
+    staff = make_staff(library)
+    make_item(staff, latitude: "22.420", longitude: "114.200")
+    make_item(staff, latitude: "22.430", longitude: "114.210")
+    make_item(staff, status: "collected", latitude: "10.000", longitude: "20.000")
+
+    get places_path
+
+    expect(response.body).to include('data-count="2"')
+    expect(response.body).to include('data-latitude="22.425"')
+    expect(response.body).to include('data-longitude="114.205"')
+  end
+
+  it "counts an available item and a claim-pending item" do
+    library = make_facility("University Library")
+    staff = make_staff(library)
+    make_item(staff, latitude: "22.420", longitude: "114.200", status: "available")
+    make_item(staff, latitude: "22.430", longitude: "114.210", status: "claim_pending")
+
+    get places_path
+
+    expect(response.body).to include('data-count="2"')
+    expect(response.body).to include('data-latitude="22.425"')
+    expect(response.body).to include('data-longitude="114.205"')
+  end
+
+  it "omits a facility with no outstanding items" do
+    library = make_facility("University Library")
+    make_facility("Science Centre")
+    closed = make_facility("Sports Centre")
+    librarian = make_staff(library, "lib@demo.test")
+    coach = make_staff(closed, "sports@demo.test")
+    make_item(librarian, latitude: "22.420", longitude: "114.200")
+    make_item(coach, status: "collected", latitude: "22.100", longitude: "114.100")
+
+    get places_path
+
+    expect(response.body).to include("University Library")
+    expect(response.body).not_to include("Science Centre")
+    expect(response.body).not_to include("Sports Centre")
+    expect(response.body).not_to include("22.1")
+    expect(response.body).not_to include("114.1")
+  end
+
+  it "leaves owner name, student ID, staff note, storage place, and claim evidence off the page" do
+    library = make_facility("University Library")
+    staff = make_staff(library)
+    item = make_item(
+      staff,
+      owner_name: "Chan Tai Man",
+      owner_student_id: "1155236419",
+      staff_note: "Name card inside",
+      storage_place: "Cage A"
+    )
+    Claim.file!(item:, user: make_student, email: "ada@demo.test", student_id: "1155000001", evidence: "blue sticker on the lid")
+
+    get places_path
+
+    expect(response.body).to include("University Library")
+    expect(response.body).not_to include("Chan Tai Man")
+    expect(response.body).not_to include("1155236419")
+    expect(response.body).not_to include("1155000001")
+    expect(response.body).not_to include("Name card inside")
+    expect(response.body).not_to include("Cage A")
+    expect(response.body).not_to include("blue sticker on the lid")
+  end
+
+  it "shows items at a second facility as a separate stamp" do
+    library = make_facility("University Library")
+    sports = make_facility("Sports Centre")
+    librarian = make_staff(library, "lib@demo.test")
+    coach = make_staff(sports, "sports@demo.test")
+    make_item(librarian, latitude: "22.420", longitude: "114.200")
+    make_item(librarian, latitude: "22.430", longitude: "114.210")
+    make_item(coach, latitude: "22.101", longitude: "114.303")
+
+    get places_path
+
+    expect(response.body.scan("facility-stamp").size).to eq(2)
+    expect(response.body).to include("University Library")
+    expect(response.body).to include('data-count="2"')
+    expect(response.body).to include('data-latitude="22.425"')
+    expect(response.body).to include('data-longitude="114.205"')
+    expect(response.body).to include("Sports Centre")
+    expect(response.body).to include('data-count="1"')
+    expect(response.body).to include('data-latitude="22.101"')
+    expect(response.body).to include('data-longitude="114.303"')
   end
 end

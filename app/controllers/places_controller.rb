@@ -1,5 +1,12 @@
 class PlacesController < ApplicationController
   def index
-    @places = Place.order(:id).group_by { |place| [place.area_en, place.area_zh] }
+    @stamps = Item.where(status: %w[available claim_pending]).includes(:facility).group_by(&:facility).map do |facility, items|
+      {
+        name: facility.name,
+        count: items.size,
+        latitude: items.sum(&:latitude) / items.size,
+        longitude: items.sum(&:longitude) / items.size
+      }
+    end
   end
 end
