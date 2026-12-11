@@ -69,6 +69,17 @@ class Item < ApplicationRecord
     update!(claim_window_ends_at: Time.current)
   end
 
+  def may_approve?(staff, claim)
+    staff&.staff_of?(facility) &&
+      claim.status == "open" &&
+      !collected? &&
+      claims.approved.where.not(id: claim.id).none?
+  end
+
+  def may_collect?(staff)
+    staff&.staff_of?(facility) && claims.approved.exists? && !collected?
+  end
+
   def collect!(staff)
     raise Denied unless staff&.staff_of?(facility)
     raise NotAllowed, "approve a claim before collection" unless claims.approved.exists?

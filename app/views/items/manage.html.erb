@@ -32,7 +32,7 @@
         <td><%= claim.evidence %></td>
         <td><%= claim.status %></td>
         <td>
-          <% if claim.status == "open" && !@item.collected? %>
+          <% if @item.may_approve?(current_user, claim) %>
             <%= button_to "Approve", approve_item_claim_path(@item, claim), method: :patch %>
           <% end %>
         </td>
@@ -41,6 +41,6 @@
   </table>
 <% end %>
 
-<% if @item.claims.approved.exists? && !@item.collected? %>
+<% if @item.may_collect?(current_user) %>
   <%= button_to "Mark collected", collect_item_path(@item), method: :patch %>
 <% end %>
