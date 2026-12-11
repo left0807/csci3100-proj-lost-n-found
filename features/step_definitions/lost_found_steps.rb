@@ -3,6 +3,7 @@ World(Records)
 
 Given("a staff member of {string}") do |name|
   facility = Facility.find_or_create_by!(name: name)
+  facility.update!(latitude: 22.419, longitude: 114.207)
   email = "staff-#{name.parameterize}@demo.test"
   @staff = User.find_by(email: email) || make_staff(facility, email)
 end
@@ -24,8 +25,6 @@ When("I log a found item named {string} with student ID {string}") do |name, stu
   attach_file "Picture", Rails.root.join("db/pixel.png")
   fill_in "Category", with: "Wallet"
   fill_in "Found place", with: "Learning Garden"
-  fill_in "Latitude", with: "22.419"
-  fill_in "Longitude", with: "114.207"
   fill_in "Name", with: name
   fill_in "Student ID", with: student_id
   fill_in "Storage place", with: "Cage A"

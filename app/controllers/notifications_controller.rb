@@ -2,6 +2,6 @@ class NotificationsController < ApplicationController
   def index
     raise Item::Denied unless current_user&.staff?
 
-    @notifications = current_user.facility.notifications.order(created_at: :desc)
+    @notifications = Notification.where(facility_id: current_user.facility_ids).includes(:item).order(created_at: :desc)
   end
 end

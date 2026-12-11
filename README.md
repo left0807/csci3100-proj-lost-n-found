@@ -10,8 +10,8 @@ Course demonstration for CSCI 3100. Not an official CUHK service.
 
 ## What it does
 
-- Staff of a facility log a found item: description, picture, category, found place, GPS, and optional name and student ID. Storage place and the staff note stay on the staff page.
-- The public page shows the description, picture, category, date, facility, found place, GPS, and status. A name is shown as the first letter of each part. A student ID keeps the first two and last two characters. The picture alt text is the description, not the name or student ID.
+- Staff of a facility log a found item: description, picture, category, found place, and optional name and student ID. Storage place and the staff note stay on the staff page. The GPS belongs to the facility.
+- The public page shows the description, picture, category, date, facility, found place, the facility GPS, and status. A name is shown as the first letter of each part. A student ID keeps the first two and last two characters. The picture alt text is the description, not the name or student ID.
 - A logged-in user can search by keyword, facility, category, and status, then claim an available or claim-pending item. The claim stores their email, student ID, and evidence. Those stay off the public page and are visible only to staff of that facility.
 - The first claim marks the item claim pending. A later claim leaves a notice for that facility's staff.
 - Staff set the claim window. An item that has a name can end that window immediately. After the window, new claims are refused.
@@ -24,8 +24,8 @@ Password for every account is `password`.
 
 | Email | Role | Facility |
 | --- | --- | --- |
-| library.staff@demo.test | staff | University Library |
-| sports.staff@demo.test | staff | Sports Centre |
+| library.staff@demo.test | staff | UNIVERSITY LIBRARY (H3) |
+| sports.staff@demo.test | staff | UNIVERSITY SPORTS CENTRE (H21) |
 | student@demo.test | student | none |
 
 Seeded items: a black wallet at the library (named) and a blue water bottle at the sports centre.

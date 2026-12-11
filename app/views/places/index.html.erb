@@ -1,14 +1,44 @@
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
 <h1>CUHK places</h1>
-<% @places.each do |(area_en, area_zh), places| %>
-  <h2><%= area_en %> <%= area_zh %></h2>
-  <table>
-    <tr><th>Code</th><th>English</th><th>中文</th></tr>
-    <% places.each do |place| %>
-      <tr>
-        <td><%= place.code %></td>
-        <td><%= place.name_en %></td>
-        <td><%= place.name_zh %></td>
-      </tr>
-    <% end %>
-  </table>
+<div id="campus-map" style="height: 28rem; margin-bottom: 1rem;"></div>
+<div id="stamp-records" hidden>
+<% @stamps.each do |stamp| %>
+  <p class="facility-stamp"
+    data-label="<%= stamp[:label] %>"
+    <% if stamp[:code] %>data-code="<%= stamp[:code] %>"<% end %>
+    data-count="<%= stamp[:count] %>"
+    data-latitude="<%= stamp[:latitude] %>"
+    data-longitude="<%= stamp[:longitude] %>"
+    data-items-path="<%= stamp[:items_path] %>">
+    <%= stamp[:label] %>
+    <span class="facility-count"><%= stamp[:count] %></span>
+    <%= link_to "View found items", stamp[:items_path] %>
+  </p>
 <% end %>
+</div>
+
+<script>
+(function () {
+  var center = [22.42, 114.21];
+  var map = L.map("campus-map").setView(center, 15);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+
+  document.querySelectorAll("#stamp-records > p").forEach(function (el) {
+    var count = el.dataset.count;
+    var lat = parseFloat(el.dataset.latitude);
+    var lng = parseFloat(el.dataset.longitude);
+    var icon = L.divIcon({
+      className: "stamp-icon",
+      html: '<span class="stamp-badge">' + count + "</span>",
+      iconSize: null
+    });
+    var marker = L.marker([lat, lng], { icon: icon }).addTo(map);
+    marker.bindPopup(el.dataset.label + '<br><a href="' + el.dataset.itemsPath + '">View found items</a>');
+  });
+})();
+</script>

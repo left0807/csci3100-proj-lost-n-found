@@ -13,4 +13,14 @@ RSpec.describe User do
 
     expect(user).to be_valid
   end
+
+  it "lets one staff account cover more than one facility" do
+    library = Facility.create!(name: "University Library")
+    sports = Facility.create!(name: "Sports Centre")
+    user = User.create!(email: "staff@demo.test", password: "password", role: "staff", facilities: [ library, sports ])
+
+    expect(user.staff_of?(library)).to be(true)
+    expect(user.staff_of?(sports)).to be(true)
+    expect(user.staff_of?(Facility.create!(name: "Clinic"))).to be(false)
+  end
 end

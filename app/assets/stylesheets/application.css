@@ -10,6 +10,20 @@ body {
 
 main { flex: 1; width: 100%; max-width: 960px; margin: 0 auto; padding: 1.25rem 1rem 3rem; box-sizing: border-box; }
 
+#campus-map .stamp-icon { background: transparent; border: none; }
+#campus-map .stamp-badge {
+  display: inline-block;
+  min-width: 1.5rem;
+  padding: 0.15rem 0.4rem;
+  border-radius: 999px;
+  background: #73216d;
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.2;
+  transform: translate(-50%, -50%);
+}
+
 header {
   display: flex;
   flex-wrap: wrap;
@@ -66,6 +80,7 @@ input, textarea, select {
   font: inherit;
 }
 textarea { min-height: 4rem; }
+select[multiple] { max-width: 100%; }
 input:focus, textarea:focus, select:focus { outline: 2px solid #823c96; border-color: #823c96; }
 
 button, input[type="submit"] {

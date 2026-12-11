@@ -1,7 +1,7 @@
 class User < ApplicationRecord
   has_secure_password
 
-  belongs_to :facility, optional: true
+  has_and_belongs_to_many :facilities
   has_many :items, dependent: :restrict_with_exception
   has_many :claims, dependent: :restrict_with_exception
 
@@ -17,14 +17,14 @@ class User < ApplicationRecord
   end
 
   def staff_of?(facility)
-    staff? && facility_id == facility.id
+    staff? && facility.present? && facility_ids.include?(facility.id)
   end
 
   private
     def facility_matches_role
-      if staff? && facility_id.blank?
+      if staff? && facility_ids.blank?
         errors.add(:facility, "must be set for staff")
-      elsif role == "student" && facility_id.present?
+      elsif role == "student" && facility_ids.present?
         errors.add(:facility, "must be blank for a student")
       end
     end

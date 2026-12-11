@@ -6,7 +6,7 @@
   </div>
   <div>
     <%= form.label :facility_id, "Facility" %>
-    <%= form.collection_select :facility_id, @facilities, :id, :name, { include_blank: "All facilities", selected: params[:facility_id] } %>
+    <%= form.select :facility_id, Facility.grouped_choices, { include_blank: "All facilities", selected: params[:facility_id] } %>
   </div>
   <div>
     <%= form.label :category, "Category" %>
