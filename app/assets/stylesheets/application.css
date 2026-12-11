@@ -66,6 +66,7 @@ input, textarea, select {
   font: inherit;
 }
 textarea { min-height: 4rem; }
+select[multiple] { max-width: 100%; }
 input:focus, textarea:focus, select:focus { outline: 2px solid #823c96; border-color: #823c96; }
 
 button, input[type="submit"] {

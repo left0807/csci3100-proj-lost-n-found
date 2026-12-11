@@ -38,13 +38,14 @@ class ItemsController < ApplicationController
     raise Item::Denied unless current_user.staff?
 
     @item = Item.new(found_on: Date.current)
+    @item.facility = current_user.facilities.first if current_user.facilities.one?
   end
 
   def create
     raise Item::Denied unless current_user.staff?
 
-    @item = Item.new(item_params)
-    @item.facility = current_user.facility
+    @item = Item.new(item_params.except(:facility_id))
+    @item.facility = chosen_facility
     @item.user = current_user
     @item.status = "available"
     if @item.save
@@ -59,9 +60,18 @@ class ItemsController < ApplicationController
       @item = Item.find(params[:id])
     end
 
+    def chosen_facility
+      requested = item_params[:facility_id]
+      if requested.present?
+        current_user.facilities.find_by(id: requested) || raise(Item::Denied)
+      elsif current_user.facilities.one?
+        current_user.facilities.first
+      end
+    end
+
     def item_params
       params.require(:item).permit(
-        :description, :photo, :category, :found_place, :latitude, :longitude,
+        :facility_id, :description, :photo, :category, :found_place, :latitude, :longitude,
         :owner_name, :owner_student_id, :storage_place, :staff_note, :found_on,
         :claim_window_ends_at
       )

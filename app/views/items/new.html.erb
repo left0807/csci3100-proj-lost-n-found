@@ -7,6 +7,8 @@
   </ul>
 <% end %>
 <%= form_with model: @item do |form| %>
+  <%= form.label :facility_id, "Facility", class: "required" %>
+  <%= form.collection_select :facility_id, current_user.facilities.order(:name), :id, :name, { prompt: "Select a facility" }, required: true %>
   <%= form.label :description, class: "required" %>
   <%= form.text_area :description, required: true %>
   <%= form.label :photo, "Picture", class: "required" %>

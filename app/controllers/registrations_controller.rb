@@ -1,14 +1,12 @@
 class RegistrationsController < ApplicationController
   def new
     @user = User.new(role: "student")
-    @facilities = Facility.order(:name)
   end
 
   def create
     @user = User.new(user_params)
     @user.verified = false
     @user.verification_code = format("%06d", SecureRandom.random_number(1_000_000))
-    @facilities = Facility.order(:name)
     if @user.save
       session[:pending_user_id] = @user.id
       redirect_to verify_registration_path
@@ -43,6 +41,8 @@ class RegistrationsController < ApplicationController
     end
 
     def user_params
-      params.require(:user).permit(:email, :password, :role, :facility_id)
+      permitted = params.require(:user).permit(:email, :password, :role, facility_ids: [])
+      permitted[:facility_ids]&.compact_blank!
+      permitted
     end
 end

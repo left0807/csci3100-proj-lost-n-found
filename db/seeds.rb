@@ -14,9 +14,11 @@ sports = Facility.find_or_create_by!(name: "Sports Centre")
   [ "student@demo.test", "student", nil, "Ada Student" ]
 ].each do |email, role, facility, name|
   user = User.find_or_initialize_by(email: email)
-  next if user.persisted?
-
-  user.update!(password: "password", role: role, facility: facility, name: name)
+  if user.new_record?
+    user.update!(password: "password", role: role, name: name, facilities: [ facility ].compact)
+  elsif facility && user.facilities.none?
+    user.facilities = [ facility ]
+  end
 end
 
 library_staff = User.find_by!(email: "library.staff@demo.test")

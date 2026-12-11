@@ -13,18 +13,22 @@
   <%= form.password_field :password, required: true %>
   <%= form.label :role, "Role", class: "required" %>
   <%= form.select :role, [["Student", "student"], ["Staff", "staff"]], {}, required: true %>
-  <%= form.label :facility_id, "Facility (staff only)", class: ("required" if @user.staff?) %>
-  <%= form.collection_select :facility_id, @facilities, :id, :name, { include_blank: "None" }, required: @user.staff? %>
+  <%= form.label :facility_ids, "Facilities (staff only)", class: ("required" if @user.staff?) %>
+  <%= form.collection_select :facility_ids, Facility.order(:name), :id, :name, {}, { multiple: true, size: 8, required: @user.staff? } %>
+  <p>Hold Ctrl, or Command on a Mac, to select more than one.</p>
   <%= form.submit "Sign up" %>
 <% end %>
 <script>
   const roleSelect = document.getElementById("user_role");
-  const facilitySelect = document.getElementById("user_facility_id");
-  const facilityLabel = document.querySelector('label[for="user_facility_id"]');
+  const facilitySelect = document.getElementById("user_facility_ids");
+  const facilityLabel = document.querySelector('label[for="user_facility_ids"]');
   const syncFacilityRequired = () => {
     const isStaff = roleSelect && roleSelect.value === "staff";
     if (facilityLabel) facilityLabel.classList.toggle("required", isStaff);
-    if (facilitySelect) facilitySelect.required = isStaff;
+    if (facilitySelect) {
+      facilitySelect.required = isStaff;
+      facilitySelect.disabled = !isStaff;
+    }
   };
   if (roleSelect) {
     roleSelect.addEventListener("change", syncFacilityRequired);

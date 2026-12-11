@@ -20,6 +20,9 @@ RSpec.describe "Staff permission", type: :request do
 
     patch approve_item_claim_path(item, claim)
     expect(response).to have_http_status(:forbidden)
+
+    post items_path, params: { item: { facility_id: library.id, description: "stolen" } }
+    expect(response).to have_http_status(:forbidden)
     expect(claim.reload.status).to eq("open")
     expect(item.reload.status).to eq("claim_pending")
   end

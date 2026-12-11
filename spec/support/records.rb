@@ -4,7 +4,7 @@ module Records
   end
 
   def make_staff(facility, email = "staff@demo.test")
-    User.create!(email: email, password: "password", role: "staff", facility: facility, name: "Staff")
+    User.create!(email: email, password: "password", role: "staff", facilities: [ facility ], name: "Staff")
   end
 
   def make_student(email = "student@demo.test")
@@ -13,7 +13,7 @@ module Records
 
   def make_item(staff, **attrs)
     item = Item.new({
-      facility: staff.facility,
+      facility: staff.facilities.first,
       user: staff,
       description: "Blue bottle",
       category: "Bottle",

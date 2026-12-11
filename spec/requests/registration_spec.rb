@@ -31,12 +31,15 @@ RSpec.describe "Sign up", type: :request do
   end
 
   it "requires a facility when the new account is staff" do
+    get new_registration_path
+    expect(response.body).to include("multiple")
+
     post registration_path, params: { user: { email: "lib@cuhk.edu.hk", password: "password", role: "staff" } }
     expect(response).to have_http_status(422)
 
     post registration_path, params: {
-      user: { email: "lib@cuhk.edu.hk", password: "password", role: "staff", facility_id: library.id }
+      user: { email: "lib@cuhk.edu.hk", password: "password", role: "staff", facility_ids: [ library.id ] }
     }
-    expect(User.find_by!(email: "lib@cuhk.edu.hk").facility).to eq(library)
+    expect(User.find_by!(email: "lib@cuhk.edu.hk").facilities).to eq([ library ])
   end
 end

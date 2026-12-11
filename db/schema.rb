@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_060700) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -62,6 +62,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_150000) do
     t.index ["name"], name: "index_facilities_on_name", unique: true
   end
 
+  create_table "facilities_users", id: false, force: :cascade do |t|
+    t.bigint "facility_id", null: false
+    t.bigint "user_id", null: false
+    t.index ["facility_id", "user_id"], name: "index_facilities_users_on_facility_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_facilities_users_on_user_id"
+  end
+
   create_table "items", force: :cascade do |t|
     t.bigint "facility_id", null: false
     t.bigint "user_id", null: false
@@ -109,22 +116,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_150000) do
     t.string "password_digest", null: false
     t.string "role", null: false
     t.string "name"
-    t.bigint "facility_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "verified", default: true, null: false
     t.string "verification_code"
     t.index ["email"], name: "index_users_on_email", unique: true
-    t.index ["facility_id"], name: "index_users_on_facility_id"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "claims", "items"
   add_foreign_key "claims", "users"
+  add_foreign_key "facilities_users", "facilities"
+  add_foreign_key "facilities_users", "users"
   add_foreign_key "items", "facilities"
   add_foreign_key "items", "users"
   add_foreign_key "notifications", "facilities"
   add_foreign_key "notifications", "items"
-  add_foreign_key "users", "facilities"
 end
