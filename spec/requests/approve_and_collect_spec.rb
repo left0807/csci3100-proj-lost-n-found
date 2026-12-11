@@ -148,6 +148,35 @@ RSpec.describe "Approve and collect", type: :request do
     expect(item.reload.status).to eq("claim_pending")
   end
 
+  it "tells the student to collect the item after their claim is approved" do
+    facility = make_facility
+    staff = make_staff(facility)
+    student = make_student
+    other = make_student("other@demo.test")
+    item = make_item(staff)
+    claim = Claim.file!(item:, user: student, email: student.email, student_id: "11", evidence: "sticker")
+
+    post session_path, params: { email: staff.email, password: "password" }
+    get notifications_path
+    expect(response.body).to include("Claim on item ##{item.id}")
+    expect(response.body).not_to include("Please collect")
+
+    patch approve_item_claim_path(item, claim)
+    delete session_path
+
+    post session_path, params: { email: student.email, password: "password" }
+    get notifications_path
+    expect(response.body).to include("Your claim was approved. Please collect item ##{item.id}")
+    expect(response.body).to include(item_path(item))
+    expect(response.body).not_to include(manage_item_path(item))
+
+    delete session_path
+    post session_path, params: { email: other.email, password: "password" }
+    get notifications_path
+    expect(response.body).to include("No notices.")
+    expect(response.body).not_to include("Please collect")
+  end
+
   it "shows a further-claim notice to staff who cover the facility" do
     facility = make_facility
     staff = make_staff(facility)
@@ -158,6 +187,7 @@ RSpec.describe "Approve and collect", type: :request do
     post session_path, params: { email: staff.email, password: "password" }
     get notifications_path
 
+    expect(response.body).to include("Claim on item ##{item.id}")
     expect(response.body).to include("Further claim")
   end
 end

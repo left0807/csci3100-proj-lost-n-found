@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_183617) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_195600) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -100,8 +100,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_183617) do
     t.text "message", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "user_id"
     t.index ["facility_id"], name: "index_notifications_on_facility_id"
     t.index ["item_id"], name: "index_notifications_on_item_id"
+    t.index ["user_id"], name: "index_notifications_on_user_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -126,4 +128,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_183617) do
   add_foreign_key "items", "users"
   add_foreign_key "notifications", "facilities"
   add_foreign_key "notifications", "items"
+  add_foreign_key "notifications", "users"
 end

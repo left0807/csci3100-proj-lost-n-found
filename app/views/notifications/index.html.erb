@@ -4,7 +4,7 @@
 <% else %>
   <ul>
     <% @notifications.each do |notice| %>
-      <li><%= link_to notice.message, manage_item_path(notice.item) %></li>
+      <li><%= link_to notice.message, current_user.staff? ? manage_item_path(notice.item) : item_path(notice.item) %></li>
     <% end %>
   </ul>
 <% end %>

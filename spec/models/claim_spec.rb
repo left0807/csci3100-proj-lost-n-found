@@ -37,6 +37,11 @@ RSpec.describe Claim do
     expect(second.reload.status).to eq("unsuccessful")
     expect { second.approve!(staff) }.to raise_error(Claim::NotAllowed)
     expect(item.claims.where(status: "approved").count).to eq(1)
-    expect(Notification.where(item: item).count).to eq(1)
+    expect(Notification.where(item: item, user_id: nil).order(:id).pluck(:message)).to eq([
+      "Claim on item ##{item.id}",
+      "Further claim on item ##{item.id}"
+    ])
+    expect(student.notifications.pluck(:message)).to eq([ "Your claim was approved. Please collect item ##{item.id}" ])
+    expect(other.notifications).to be_empty
   end
 end
