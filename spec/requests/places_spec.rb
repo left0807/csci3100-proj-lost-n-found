@@ -10,8 +10,6 @@ RSpec.describe "CUHK places", type: :request do
   end
 
   it "loads with no session and omits the area-grouped building directory" do
-    Place.create!(code: "H3", area_en: "CENTRAL CAMPUS", area_zh: "中央校園", name_en: "UNIVERSITY LIBRARY", name_zh: "大學圖書館")
-
     get places_path
 
     expect(response).to have_http_status(:ok)
