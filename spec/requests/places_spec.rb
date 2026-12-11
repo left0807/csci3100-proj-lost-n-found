@@ -18,6 +18,12 @@ RSpec.describe "CUHK places", type: :request do
     expect(response.body).not_to include("CENTRAL CAMPUS")
     expect(response.body).not_to include("中央校園")
     expect(response.body).not_to include("大學圖書館")
+    expect(response.body).to include("campus-map")
+    expect(response.body).to include("leaflet")
+    expect(response.body).to include("openstreetmap.org")
+    expect(response.body).to include("OpenStreetMap")
+    expect(response.body).to include("22.42")
+    expect(response.body).to include("114.21")
   end
 
   it "shows one stamp with the facility name, the count, and the mean position of two outstanding items" do
@@ -33,6 +39,19 @@ RSpec.describe "CUHK places", type: :request do
     expect(response.body).to include('data-count="2"')
     expect(response.body).to include('data-latitude="22.425"')
     expect(response.body).to include('data-longitude="114.205"')
+    expect(response.body).to include(items_path(facility_id: library.id))
+  end
+
+  it "shows the building code and Chinese name on a stamp when the facility has them" do
+    library = Facility.create!(name: "UNIVERSITY LIBRARY", code: "H3", name_zh: "大學圖書館", area_en: "CENTRAL CAMPUS", area_zh: "中央校園")
+    staff = make_staff(library)
+    make_item(staff)
+
+    get places_path
+
+    expect(response.body).to include('data-code="H3"')
+    expect(response.body).to include("大學圖書館")
+    expect(response.body).to include(items_path(facility_id: library.id))
   end
 
   it "leaves a collected item out of the count and the mean" do
