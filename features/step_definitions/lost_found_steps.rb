@@ -142,5 +142,5 @@ end
 Then("the picture does not show the full name or student ID") do
   image = page.find("img.photo")
   expect(image["alt"]).not_to include("Chan Tai Man")
-  expect(image["alt"]).not_to include("1155236419")
+  expect(image["alt"]).not_to include("1155000099")
 end

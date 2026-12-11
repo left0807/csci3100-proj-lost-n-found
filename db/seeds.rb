@@ -81,12 +81,15 @@ unless wallet
     category: "Wallet",
     found_place: "Learning Garden",
     owner_name: "Chan Tai Man",
-    owner_student_id: "1155236419",
+    owner_student_id: "1155000099",
     storage_place: "Cage A",
     staff_note: "Name card inside. Do not publish.",
     found_on: Date.current,
     status: "available"
   )
+end
+if wallet.persisted? && wallet.owner_name == "Chan Tai Man" && wallet.owner_student_id != "1155000099"
+  wallet.update!(owner_student_id: "1155000099")
 end
 attach_photo(wallet, "wallet.jpg")
 

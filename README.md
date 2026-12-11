@@ -6,13 +6,17 @@ Course demonstration for CSCI 3100. Not an official CUHK service.
 
 **Topic:** Option B, lost and found. Each facility keeps its own items, claims, and staff.
 
+**Repository:** https://github.com/left0807/csci3100-proj-lost-n-found
+
+**Deployed site:** https://csci3100-proj-lost-n-found-ruddy.vercel.app/
+
 **Stack:** Ruby 3.4.10, Rails 8.1, PostgreSQL, RSpec, Cucumber, SimpleCov. Passwords use `has_secure_password`.
 
 ## What it does
 
 - Staff of a facility log a found item: description, picture, category, found place, and optional name and student ID. Storage place and the staff note stay on the staff page. The GPS belongs to the facility.
 - The public page shows the description, picture, category, date, facility, found place, the facility GPS, and status. A name is shown as the first letter of each part. A student ID keeps the first two and last two characters. The picture alt text is the description, not the name or student ID.
-- A logged-in user can search by keyword, facility, category, and status, then claim an available or claim-pending item. The claim stores their email, student ID, and evidence. Those stay off the public page and are visible only to staff of that facility.
+- Anyone can search the public listing by keyword, facility, category, and status. A logged-in user can then claim an available or claim-pending item. The claim stores their email, student ID, and evidence. Those stay off the public page and are visible only to staff of that facility.
 - The first claim marks the item claim pending. A later claim leaves a notice for that facility's staff.
 - Staff set the claim window. An item that has a name can end that window immediately. After the window, new claims are refused.
 - Staff approve one claim. The other claims do not succeed. Staff can mark the item collected only after that approval. A collected item takes no further claims. Claim records stay in the database.
@@ -26,9 +30,12 @@ Password for every account is `password`.
 | --- | --- | --- |
 | library.staff@demo.test | staff | UNIVERSITY LIBRARY (H3) |
 | sports.staff@demo.test | staff | UNIVERSITY SPORTS CENTRE (H21) |
+| campus.staff@demo.test | staff | every facility in the campus directory |
 | student@demo.test | student | none |
 
-Seeded items: a black wallet at the library (named) and a blue water bottle at the sports centre.
+Library staff and sports staff cannot open each other's staff records. The campus account is a separate demo login that covers every facility.
+
+Seeded items include a named black wallet at the library and a blue tumbler at the sports centre, plus other found items at facilities across the campus. Names, student IDs, and notes in the demo are synthetic.
 
 ## Setup
 
@@ -37,10 +44,11 @@ PostgreSQL must be running and reachable at `127.0.0.1`. Override with `PGHOST`,
 ```sh
 bundle install
 bin/rails db:prepare
+bin/rails db:seed
 bin/rails server
 ```
 
-Open http://127.0.0.1:3000
+`db:prepare` creates the database and loads the schema. `db:seed` loads the campus directory, the demo accounts, and the found items. Open http://127.0.0.1:3000
 
 ## Tests and coverage
 
@@ -50,43 +58,33 @@ bundle exec cucumber
 bundle exec ruby script/check_coverage.rb
 ```
 
-Or `bin/ci`. SimpleCov merges both runs and requires 80% line coverage of application code. The HTML report is `coverage/index.html`.
+Or `bin/ci`. SimpleCov merges the RSpec and Cucumber runs and requires 80% line coverage of application code. The HTML report is `coverage/index.html`.
 
-GitHub Actions runs the same steps on each push (`.github/workflows/ci.yml`).
+GitHub Actions runs those same steps on every push and pull request. The run for the commit submitted for grading is the matching run on [CI](https://github.com/left0807/csci3100-proj-lost-n-found/actions/workflows/ci.yml).
 
 ### One TDD pass
 
-The claim window was specified first in `spec/models/claim_spec.rb`: a claim after `claim_window_ends_at` is refused, and only a named item can end the window at once. `Item#claimable?` and `Item#end_claim_window_now!` were written to satisfy that example. The same file then locked stored email and student ID, and a single successful claim.
+The claim window was specified first in `spec/models/claim_spec.rb`: a claim after `claim_window_ends_at` is refused, and only a named item can end the window at once. `Item#claimable?` and `Item#end_claim_window_now!` were written to satisfy that example. The same file then locked stored email and student ID, and a single successful claim. Cucumber covers the same three stories: log a found item, submit a claim, and review and collect, plus a cross-facility denial.
 
 ## Deploy
 
-Vercel runs the app as a container from `Dockerfile.vercel` (`vercel.json` selects that preset). The process listens on port 80. On boot it migrates and seeds. The site is not deployed from this workspace yet.
+The graded deployment is https://csci3100-proj-lost-n-found-ruddy.vercel.app/
 
-Create a Postgres database (Neon or Vercel Postgres) and set these environment variables on the Vercel project:
-
-| Name | Value |
-| --- | --- |
-| `DATABASE_URL` | Postgres URL, including `sslmode=require` for Neon |
-| `SECRET_KEY_BASE` | `bin/rails secret` |
-| `APP_HOST` | Custom domain, if it is not `*.vercel.app` |
-
-`RAILS_ENV` is already `production` in the image. Connect the GitHub repository in Vercel and deploy. Preview hostnames under `*.vercel.app` are allowed.
+Vercel runs the app as a container from `Dockerfile.vercel`. The process listens on port 80. On boot it migrates and seeds. The page footer labels the site as a CSCI 3100 course demonstration and not an official CUHK service.
 
 Uploaded pictures use the local disk. Vercel stops the container after it is idle, so those files disappear. The demo pictures are reattached by `db:seed` on the next boot.
 
-Fly.io remains available through `fly.toml` and `Dockerfile` (port 3000, no automatic seed):
+## Reused material
 
-```sh
-fly auth login
-fly apps create csci3100-lost-found
-fly postgres create
-fly postgres attach <postgres-app>
-fly secrets set SECRET_KEY_BASE=$(bin/rails secret)
-fly deploy
-fly ssh console -C "bin/rails db:seed"
-```
+- The Rails application started from the Rails 8 generator.
+- The campus directory is the CUHK Campus Development Office building list, stored in the seed data.
+- Building coordinates come from OpenStreetMap footprints.
+- The map uses Leaflet 1.9.4 and OpenStreetMap tiles.
+- Seed photographs are CC0 or public domain, except these Wikimedia Commons CC BY-SA files: Folding umbrella 01 (Kritzolina, 4.0), Earbuds (88133) (DiwangPingkian, 3.0), Newone Grand spiral notebook A7 (Newone, 4.0), TWSBI Eco fountain pen (August Geyler, 4.0), Car Keys (Mpelletier1, 3.0), HP Mouse M-U0031-O-1680 (Raimond Spekking, 4.0), and Kingston DataTraveler G4 (Dmitry Makeev, 4.0).
 
-Label stays on the page: course demonstration, not an official CUHK service.
+## AI assistance
+
+Cursor was used to draft and revise application code, tests, seeds, and this README. The group checked the behaviour against the course brief and the test suite.
 
 ## Known limits
 

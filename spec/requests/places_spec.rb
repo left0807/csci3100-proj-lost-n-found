@@ -127,7 +127,7 @@ RSpec.describe "CUHK places", type: :request do
     item = make_item(
       staff,
       owner_name: "Chan Tai Man",
-      owner_student_id: "1155236419",
+      owner_student_id: "1155000099",
       staff_note: "Name card inside",
       storage_place: "Cage A"
     )
@@ -140,7 +140,7 @@ RSpec.describe "CUHK places", type: :request do
     expect(stamp["count"]).to eq(1)
     expect(stamp["items_path"]).to eq(items_path(facility_id: library.id))
     expect(response.body).not_to include("Chan Tai Man")
-    expect(response.body).not_to include("1155236419")
+    expect(response.body).not_to include("1155000099")
     expect(response.body).not_to include("1155000001")
     expect(response.body).not_to include("Name card inside")
     expect(response.body).not_to include("Cage A")
