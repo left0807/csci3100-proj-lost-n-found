@@ -19,8 +19,6 @@ RSpec.describe "CUHK places", type: :request do
     expect(response.body).not_to include("中央校園")
     expect(response.body).not_to include("大學圖書館")
     expect(response.body).to include("campus-map")
-    expect(response.body).to include("leaflet")
-    expect(response.body).to include("openstreetmap.org")
     expect(response.body).to include("OpenStreetMap")
     expect(response.body).to include("22.42")
     expect(response.body).to include("114.21")

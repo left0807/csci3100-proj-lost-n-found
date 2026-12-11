@@ -6,16 +6,13 @@
 <div id="stamp-records" hidden>
 <% @stamps.each do |stamp| %>
   <p class="facility-stamp"
-    data-name="<%= stamp[:name] %>"
+    data-label="<%= stamp[:label] %>"
     <% if stamp[:code] %>data-code="<%= stamp[:code] %>"<% end %>
-    <% if stamp[:name_zh] %>data-name-zh="<%= stamp[:name_zh] %>"<% end %>
     data-count="<%= stamp[:count] %>"
     data-latitude="<%= stamp[:latitude] %>"
     data-longitude="<%= stamp[:longitude] %>"
     data-items-path="<%= stamp[:items_path] %>">
-    <% if stamp[:code] %><span class="facility-code"><%= stamp[:code] %></span> <% end %>
-    <span class="facility-name"><%= stamp[:name] %></span>
-    <% if stamp[:name_zh] %> <span class="facility-name-zh"><%= stamp[:name_zh] %></span><% end %>
+    <%= stamp[:label] %>
     <span class="facility-count"><%= stamp[:count] %></span>
     <%= link_to "View found items", stamp[:items_path] %>
   </p>
@@ -41,8 +38,7 @@
       iconSize: null
     });
     var marker = L.marker([lat, lng], { icon: icon }).addTo(map);
-    var label = [el.dataset.code, el.dataset.name, el.dataset.nameZh].filter(Boolean).join(" ");
-    marker.bindPopup(label + '<br><a href="' + el.dataset.itemsPath + '">View found items</a>');
+    marker.bindPopup(el.dataset.label + '<br><a href="' + el.dataset.itemsPath + '">View found items</a>');
   });
 })();
 </script>
