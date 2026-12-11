@@ -92,6 +92,43 @@ unless Item.exists?(description: "Blue water bottle")
   attach_photo(bottle, png)
 end
 
+[
+  [ "UNIVERSITY LIBRARY", "CENTRAL CAMPUS", "Silver laptop", "Electronics", "3/F reading room", 1 ],
+  [ "UNIVERSITY SPORTS CENTRE", "CENTRAL CAMPUS", "Red backpack", "Bag", "Court 1", 2 ],
+  [ "BENJAMIN FRANKLIN CENTRE", "CENTRAL CAMPUS", "Student card", "Card", "Canteen", 1 ],
+  [ "UNIVERSITY SCIENCE CENTRE", "CENTRAL CAMPUS", "Scientific calculator", "Electronics", "Lecture theatre", 3 ],
+  [ "HO SIN-HANG ENGINEERING BUILDING", "CENTRAL CAMPUS", "Black USB drive", "Electronics", "6/F lab", 4 ],
+  [ "YASUMOTO INTERNATIONAL ACADEMIC PARK", "CHUNG CHI COLLEGE", "Navy umbrella", "Umbrella", "G/F lobby", 2 ],
+  [ "SIR RUN RUN SHAW HALL", "CENTRAL CAMPUS", "Glasses in a brown case", "Accessory", "Seat row D", 5 ],
+  [ "JOHN FULTON CENTRE", "CENTRAL CAMPUS", "White earphones", "Electronics", "Supermarket", 1 ],
+  [ "WU CHUNG LIBRARY", "UNITED COLLEGE", "Blue notebook", "Stationery", "1/F", 6 ],
+  [ "CH'IEN MU LIBRARY", "NEW ASIA COLLEGE", "Black fountain pen", "Stationery", "Carrel", 2 ],
+  [ "ELISABETH LUCE MOORE LIBRARY", "CHUNG CHI COLLEGE", "Grey scarf", "Clothing", "Reading room", 7 ],
+  [ "SHAW COLLEGE LECTURE THEATRE", "SHAW COLLEGE", "Green thermos", "Bottle", "Back row", 3 ],
+  [ "WU YEE SUN COLLEGE WEST BLOCK", "WU YEE SUN COLLEGE", "Key ring with a red tag", "Keys", "Lobby", 1 ],
+  [ "DOROTHY AND TI-HUA KOO BUILDING", "LEE WOO SING COLLEGE", "Black jacket", "Clothing", "Common room", 4 ],
+  [ "INA HO CHAN UN CHAN BUILDING", "C.W. CHU COLLEGE", "Power bank", "Electronics", "Canteen", 2 ],
+  [ "CUHK MEDICAL CENTRE", "EASTERN CAMPUS", "Blue folder", "Document", "Main lobby", 8 ],
+  [ "ENTRANCE PIAZZA OUTSIDE MTR UNIVERSITY STATION", "CHUNG CHI COLLEGE", "Transit card", "Card", "Bench by the exit", 1 ],
+  [ "LEE SHAU KEE BUILDING", "CENTRAL CAMPUS", "Computer mouse", "Electronics", "LT3", 5 ],
+  [ "MONG MAN WAI BUILDING", "CENTRAL CAMPUS", "White charger", "Electronics", "2/F corridor", 3 ],
+  [ "ESTHER LEE BUILDING", "CHUNG CHI COLLEGE", "Grey beanie", "Clothing", "Lecture theatre", 6 ],
+  [ "SCIENCE CENTRE EAST BLOCK", "CENTRAL CAMPUS", "Lab goggles", "Accessory", "Bench outside the lab", 2 ]
+].each do |name, area, description, category, found_place, days_ago|
+  next if Item.exists?(description: description)
+
+  item = Facility.find_by!(name: name, area_en: area).items.new(
+    user: campus_staff,
+    description: description,
+    category: category,
+    found_place: found_place,
+    storage_place: "Lost counter",
+    found_on: Date.current - days_ago,
+    status: "available"
+  )
+  attach_photo(item, png)
+end
+
 if Place.count != CUHK_PLACES.size
   CUHK_PLACES.each do |row|
     code = row[:code].presence
