@@ -1,4 +1,31 @@
 <h1>Found items</h1>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<div id="campus-map" style="height: 28rem; margin-bottom: 1rem;"></div>
+<script type="application/json" id="stamps"><%= raw json_escape(@stamps.to_json) %></script>
+<script>
+(function () {
+  var center = [22.42, 114.21];
+  var map = L.map("campus-map").setView(center, 15);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+
+  JSON.parse(document.getElementById("stamps").textContent).forEach(function (stamp) {
+    var icon = L.divIcon({
+      className: "stamp-icon",
+      html: '<span class="stamp-badge">' + stamp.count + "</span>",
+      iconSize: null
+    });
+    var marker = L.marker([parseFloat(stamp.latitude), parseFloat(stamp.longitude)], { icon: icon }).addTo(map);
+    marker.bindTooltip(stamp.label);
+    marker.on("click", function () {
+      window.location = stamp.items_path;
+    });
+  });
+})();
+</script>
 <%= form_with url: items_path, method: :get, class: "search" do |form| %>
   <div>
     <%= form.label :keyword, "Keyword" %>

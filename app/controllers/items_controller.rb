@@ -4,6 +4,7 @@ class ItemsController < ApplicationController
 
   def index
     @items = Item.filter(params.permit(:keyword, :facility_id, :category, :status))
+    @stamps = Facility.stamps
   end
 
   def show

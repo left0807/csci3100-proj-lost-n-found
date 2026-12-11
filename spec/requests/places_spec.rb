@@ -1,7 +1,7 @@
 require "rails_helper"
 require Rails.root.join("db/cuhk_places")
 
-RSpec.describe "CUHK places", type: :request do
+RSpec.describe "Found items map", type: :request do
   it "keeps the campus directory in Chinese and English" do
     library = CUHK_PLACES.find { |place| place[:code] == "H3" }
     expect(library[:name_en]).to eq("UNIVERSITY LIBRARY")
@@ -9,14 +9,15 @@ RSpec.describe "CUHK places", type: :request do
     expect(CUHK_PLACES.size).to eq(182)
   end
 
-  it "loads with no session and omits the area-grouped building directory" do
-    get places_path
+  it "loads the map above the found items and omits the area-grouped building directory" do
+    get items_path
 
     expect(response).to have_http_status(:ok)
     expect(response.body).not_to include("CENTRAL CAMPUS")
     expect(response.body).not_to include("中央校園")
     expect(response.body).not_to include("大學圖書館")
     expect(response.body).to include("campus-map")
+    expect(response.body).not_to include(">Places<")
     expect(response.body).to include("OpenStreetMap")
     expect(response.body).to include("22.42")
     expect(response.body).to include("114.21")
@@ -29,7 +30,7 @@ RSpec.describe "CUHK places", type: :request do
     make_item(staff)
     make_item(staff, description: "Black wallet")
 
-    get places_path
+    get items_path
 
     stamps = stamp_list
     expect(stamps.size).to eq(1)
@@ -47,7 +48,7 @@ RSpec.describe "CUHK places", type: :request do
     staff = make_staff(library)
     make_item(staff)
 
-    get places_path
+    get items_path
 
     stamps = stamp_list
     expect(stamps.size).to eq(1)
@@ -59,8 +60,8 @@ RSpec.describe "CUHK places", type: :request do
       "longitude" => "114.204777",
       "items_path" => items_path(facility_id: library.id)
     )
-    expect(response.body).not_to include("CENTRAL CAMPUS")
-    expect(response.body).not_to include("中央校園")
+    expect(stamp_list.first.values.join(" ")).not_to include("CENTRAL CAMPUS")
+    expect(stamp_list.first.values.join(" ")).not_to include("中央校園")
   end
 
   it "leaves a collected item out of the count" do
@@ -70,7 +71,7 @@ RSpec.describe "CUHK places", type: :request do
     make_item(staff, description: "Black wallet")
     make_item(staff, status: "collected", description: "Red jacket")
 
-    get places_path
+    get items_path
 
     expect(stamp_list).to eq([
       {
@@ -89,7 +90,7 @@ RSpec.describe "CUHK places", type: :request do
     make_item(staff, status: "available")
     make_item(staff, description: "Black wallet", status: "claim_pending")
 
-    get places_path
+    get items_path
 
     expect(stamp_list).to eq([
       {
@@ -111,12 +112,12 @@ RSpec.describe "CUHK places", type: :request do
     make_item(librarian)
     make_item(coach, status: "collected")
 
-    get places_path
+    get items_path
 
     expect(stamp_list.map { |stamp| [ stamp["label"], stamp["count"] ] }).to eq([ [ "University Library", 1 ] ])
     expect(response.body).to include("University Library")
-    expect(response.body).not_to include("Science Centre")
-    expect(response.body).not_to include("Sports Centre")
+    expect(response.body).to include("Sports Centre")
+    expect(stamp_list.map { |stamp| stamp["label"] }).not_to include("Science Centre")
     expect(response.body).not_to include("22.1")
     expect(response.body).not_to include("114.1")
   end
@@ -133,7 +134,7 @@ RSpec.describe "CUHK places", type: :request do
     )
     Claim.file!(item:, user: make_student, email: "ada@demo.test", student_id: "1155000001", evidence: "blue sticker on the lid")
 
-    get places_path
+    get items_path
 
     stamp = stamp_list.first
     expect(stamp["label"]).to eq("University Library")
@@ -152,10 +153,30 @@ RSpec.describe "CUHK places", type: :request do
     staff = make_staff(library)
     make_item(staff)
 
-    get places_path
+    get items_path
 
     expect(stamp_list).to eq([])
-    expect(response.body).not_to include("University Library")
+    expect(response.body).to include("Blue bottle")
+    expect(response.body).to include("University Library")
+  end
+
+  it "filters the list to the facility chosen on the map" do
+    library = make_facility("University Library", latitude: 22.419544, longitude: 114.204777)
+    sports = make_facility("Sports Centre", latitude: 22.418594, longitude: 114.211111)
+    librarian = make_staff(library, "lib@demo.test")
+    coach = make_staff(sports, "sports@demo.test")
+    make_item(librarian, description: "Silver laptop")
+    make_item(coach, description: "Red backpack")
+
+    get items_path
+    library_stamp = stamp_list.find { |stamp| stamp["label"] == "University Library" }
+
+    get library_stamp["items_path"]
+
+    expect(response.body).to include("Silver laptop")
+    expect(response.body).not_to include("Red backpack")
+    expect(response.body).to match(/value="#{library.id}"[^>]*selected="selected"|selected="selected"[^>]*value="#{library.id}"/)
+    expect(response.body).to include("campus-map")
   end
 
   it "shows items at a second facility as a separate stamp" do
@@ -167,7 +188,7 @@ RSpec.describe "CUHK places", type: :request do
     make_item(librarian, description: "Black wallet")
     make_item(coach)
 
-    get places_path
+    get items_path
 
     expect(stamp_list).to contain_exactly(
       {
