@@ -1,15 +1,5 @@
 require Rails.root.join("db/cuhk_places")
 
-CUHK_PLACES.each do |row|
-  code = row[:code].presence
-  place = if code
-    Place.find_or_initialize_by(code: code)
-  else
-    Place.find_or_initialize_by(name_en: row[:name_en], area_en: row[:area_en])
-  end
-  place.update!(row.merge(code: code))
-end
-
 png = Rails.root.join("db/pixel.png")
 
 unless User.exists?(email: "library.staff@demo.test")
@@ -63,4 +53,16 @@ unless Item.exists?(description: "Blue water bottle")
     status: "available"
   )
   attach_photo(bottle, png)
+end
+
+if Place.count != CUHK_PLACES.size
+  CUHK_PLACES.each do |row|
+    code = row[:code].presence
+    place = if code
+      Place.find_or_initialize_by(code: code)
+    else
+      Place.find_or_initialize_by(name_en: row[:name_en], area_en: row[:area_en])
+    end
+    place.update!(row.merge(code: code))
+  end
 end
