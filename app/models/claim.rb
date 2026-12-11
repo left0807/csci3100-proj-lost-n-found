@@ -33,6 +33,12 @@ class Claim < ApplicationRecord
     transaction do
       item.claims.where.not(id: id).update_all(status: "unsuccessful", updated_at: Time.current)
       update!(status: "approved")
+      Notification.create!(
+        facility: item.facility,
+        item: item,
+        user: user,
+        message: "Your claim was approved. Please collect item ##{item.id}"
+      )
     end
   end
 

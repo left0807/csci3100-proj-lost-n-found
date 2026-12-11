@@ -16,9 +16,9 @@
         <%= link_to "Places", places_path %>
         <% if current_user %>
           <span><%= current_user.email %></span>
+          <%= link_to "Notices", notifications_path %>
           <% if current_user.staff? %>
             <%= link_to "Log an item", new_item_path %>
-            <%= link_to "Notices", notifications_path %>
           <% end %>
           <%= button_to "Log out", session_path, method: :delete, class: "linkish" %>
         <% else %>

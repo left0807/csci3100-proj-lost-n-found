@@ -4,6 +4,7 @@ class User < ApplicationRecord
   has_and_belongs_to_many :facilities
   has_many :items, dependent: :restrict_with_exception
   has_many :claims, dependent: :restrict_with_exception
+  has_many :notifications, dependent: :destroy
 
   before_validation { self.email = email.to_s.downcase.strip }
 

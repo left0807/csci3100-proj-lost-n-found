@@ -17,7 +17,7 @@ Course demonstration for CSCI 3100. Not an official CUHK service.
 - Staff of a facility log a found item: description, picture, category, found place, and optional name and student ID. Storage place and the staff note stay on the staff page. The GPS belongs to the facility.
 - The public page shows the description, picture, category, date, facility, found place, the facility GPS, and status. A name is shown as the first letter of each part. A student ID keeps the first two and last two characters. The picture alt text is the description, not the name or student ID.
 - Anyone can search the public listing by keyword, facility, category, and status. A logged-in user can then claim an available or claim-pending item. The claim stores their email, student ID, and evidence. Those stay off the public page and are visible only to staff of that facility.
-- Every claim marks the item claim pending and leaves a notice for that facility's staff.
+- Every claim marks the item claim pending and leaves a notice for that facility's staff. Approving a claim leaves a notice asking that student to collect the item.
 - Staff set the claim window. An item that has a name can end that window immediately. After the window, new claims are refused.
 - Staff approve one claim. The other claims do not succeed. Staff can mark the item collected only after that approval. A collected item takes no further claims. Claim records stay in the database.
 - Staff of another facility get a denial for the staff page and for collect or approve, including by direct URL.
@@ -88,6 +88,6 @@ Cursor was used to draft and revise application code, tests, seeds, and this REA
 
 ## Known limits
 
-- Every claim notifies staff on the Notices page, not by email.
+- Notices stay on the Notices page. Nothing is sent by email.
 - After collection, new claims are refused. Older claim rows remain so staff can still see them.
 - Fake accounts and synthetic items only.
