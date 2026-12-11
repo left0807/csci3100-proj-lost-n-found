@@ -59,6 +59,10 @@ class Item < ApplicationRecord
     claim_window_ends_at.present? && claim_window_ends_at <= Time.current
   end
 
+  def set_claim_window_end!(ends_at)
+    update!(claim_window_ends_at: ends_at)
+  end
+
   def end_claim_window_now!
     raise NotAllowed, "only an item with a name can end the window at once" if owner_name.blank?
 

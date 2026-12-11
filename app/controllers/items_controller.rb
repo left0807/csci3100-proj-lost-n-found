@@ -26,7 +26,7 @@ class ItemsController < ApplicationController
     if params[:end_now] == "1"
       @item.end_claim_window_now!
     else
-      @item.update!(claim_window_ends_at: params[:claim_window_ends_at])
+      @item.set_claim_window_end!(params[:claim_window_ends_at])
     end
     redirect_to manage_item_path(@item), notice: "Claim window updated"
   rescue Item::NotAllowed => e
