@@ -91,12 +91,12 @@ Uploaded pictures in production are stored in PostgreSQL (`active_storage_files`
 - The map uses Leaflet 1.9.4 and OpenStreetMap tiles.
 - Seed photographs are CC0 or public domain, except these Wikimedia Commons CC BY-SA files: Folding umbrella 01 (Kritzolina, 4.0), Earbuds (88133) (DiwangPingkian, 3.0), Newone Grand spiral notebook A7 (Newone, 4.0), TWSBI Eco fountain pen (August Geyler, 4.0), Car Keys (Mpelletier1, 3.0), HP Mouse M-U0031-O-1680 (Raimond Spekking, 4.0), and Kingston DataTraveler G4 (Dmitry Makeev, 4.0).
 
-## AI assistance
-
-Cursor was used to draft and revise application code, tests, seeds, and this README. The group checked the behaviour against the course brief and the test suite.
-
 ## Known limits
 
 - Notices stay on the Notices page. Nothing is sent by email.
 - After collection, new claims are refused. Older claim rows remain so staff can still see them.
 - Fake accounts and synthetic items only.
+
+## AI usage declaration
+
+Tool: Cursor. Model: Grok 4.7. It drafted application code, tests, seeds. The group checked the behaviour against the course brief and the test suite.
