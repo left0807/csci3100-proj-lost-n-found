@@ -2,17 +2,23 @@ require Rails.root.join("db/cuhk_places")
 
 png = Rails.root.join("db/pixel.png")
 
-unless User.exists?(email: "library.staff@demo.test")
-  library = Facility.create!(name: "University Library")
-  sports = Facility.create!(name: "Sports Centre")
+# One boot at a time. Vercel starts a container per request, and two seeds insert the same place.
+ActiveRecord::Base.connection.execute("DO $$ BEGIN PERFORM pg_advisory_lock(31003100); END $$")
 
-  User.create!(email: "library.staff@demo.test", password: "password", role: "staff", facility: library, name: "Library Staff")
-  User.create!(email: "sports.staff@demo.test", password: "password", role: "staff", facility: sports, name: "Sports Staff")
-  User.create!(email: "student@demo.test", password: "password", role: "student", name: "Ada Student")
+library = Facility.find_or_create_by!(name: "University Library")
+sports = Facility.find_or_create_by!(name: "Sports Centre")
+
+[
+  [ "library.staff@demo.test", "staff", library, "Library Staff" ],
+  [ "sports.staff@demo.test", "staff", sports, "Sports Staff" ],
+  [ "student@demo.test", "student", nil, "Ada Student" ]
+].each do |email, role, facility, name|
+  user = User.find_or_initialize_by(email: email)
+  next if user.persisted?
+
+  user.update!(password: "password", role: role, facility: facility, name: name)
 end
 
-library = Facility.find_by!(name: "University Library")
-sports = Facility.find_by!(name: "Sports Centre")
 library_staff = User.find_by!(email: "library.staff@demo.test")
 sports_staff = User.find_by!(email: "sports.staff@demo.test")
 

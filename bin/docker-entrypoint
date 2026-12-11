@@ -2,11 +2,11 @@
 
 # If running the rails server then create or migrate existing database
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
-  ./bin/rails db:prepare
-  # ponytail: Vercel drops the container if nothing is listening yet. The place
-  # list is slow, so the Vercel image seeds after the port is open. Fly stays on 3000.
+  # Prepare and seed after the server is listening. Fly stays on 3000 and still prepares first.
   if [ "${PORT:-3000}" = "80" ]; then
-    ./bin/rails db:seed &
+    (./bin/rails db:prepare && ./bin/rails db:seed) &
+  else
+    ./bin/rails db:prepare
   fi
 fi
 
