@@ -3,6 +3,10 @@
 # If running the rails server then create or migrate existing database
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
   ./bin/rails db:prepare
+  # ponytail: seed on the Vercel image only. PORT 80 is that image; Fly stays on 3000.
+  if [ "${PORT:-3000}" = "80" ]; then
+    ./bin/rails db:seed
+  fi
 fi
 
 exec "${@}"

@@ -65,6 +65,7 @@ Rails.application.configure do
   # Enable DNS rebinding protection and other `Host` header attacks.
   config.hosts << "localhost"
   config.hosts << /.*\.fly\.dev/
+  config.hosts << /.*\.vercel\.app/
   config.hosts << ENV["APP_HOST"] if ENV["APP_HOST"].present?
   config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 

@@ -60,7 +60,21 @@ The claim window was specified first in `spec/models/claim_spec.rb`: a claim aft
 
 ## Deploy
 
-Fly.io config is `fly.toml` and `Dockerfile`. The site is not deployed from this workspace.
+Vercel runs the app as a container from `Dockerfile.vercel` (`vercel.json` selects that preset). The process listens on port 80. On boot it migrates and seeds. The site is not deployed from this workspace yet.
+
+Create a Postgres database (Neon or Vercel Postgres) and set these environment variables on the Vercel project:
+
+| Name | Value |
+| --- | --- |
+| `DATABASE_URL` | Postgres URL, including `sslmode=require` for Neon |
+| `SECRET_KEY_BASE` | `bin/rails secret` |
+| `APP_HOST` | Custom domain, if it is not `*.vercel.app` |
+
+`RAILS_ENV` is already `production` in the image. Connect the GitHub repository in Vercel and deploy. Preview hostnames under `*.vercel.app` are allowed.
+
+Uploaded pictures use the local disk. Vercel stops the container after it is idle, so those files disappear. The demo pictures are reattached by `db:seed` on the next boot.
+
+Fly.io remains available through `fly.toml` and `Dockerfile` (port 3000, no automatic seed):
 
 ```sh
 fly auth login
@@ -72,7 +86,7 @@ fly deploy
 fly ssh console -C "bin/rails db:seed"
 ```
 
-Set `APP_HOST` if the hostname is not `*.fly.dev`. Uploaded pictures use the local disk and disappear when the machine is replaced. Label stays on the page: course demonstration, not an official CUHK service.
+Label stays on the page: course demonstration, not an official CUHK service.
 
 ## Known limits
 
