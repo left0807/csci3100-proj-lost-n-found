@@ -43,6 +43,25 @@ RSpec.describe "Approve and collect", type: :request do
     expect(item.reload.status).to eq("claim_pending")
   end
 
+  it "refuses to approve a claim that already succeeded" do
+    facility = make_facility
+    staff = make_staff(facility)
+    item = make_item(staff)
+    claim = Claim.file!(item:, user: make_student("owner@demo.test"), email: "owner@demo.test", student_id: "11", evidence: "sticker")
+    claim.approve!(staff)
+    later = Claim.file!(item:, user: make_student("later@demo.test"), email: "later@demo.test", student_id: "22", evidence: "two")
+
+    post session_path, params: { email: staff.email, password: "password" }
+    patch approve_item_claim_path(item, claim)
+
+    expect(response).to redirect_to(manage_item_path(item))
+    follow_redirect!
+    expect(response.body).to include("only an open claim can be approved")
+    expect(response.body).not_to include(">Approve<")
+    expect(claim.reload.status).to eq("approved")
+    expect(later.reload.status).to eq("open")
+  end
+
   it "refuses approval of a claim filed after another claim succeeded" do
     facility = make_facility
     staff = make_staff(facility)

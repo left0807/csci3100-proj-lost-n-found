@@ -82,13 +82,18 @@ class Item < ApplicationRecord
 
   def collect!(staff)
     raise Denied unless staff&.staff_of?(facility)
-    raise NotAllowed, "approve a claim before collection" unless claims.approved.exists?
-    raise NotAllowed, "already collected" if collected?
+    raise NotAllowed, collection_refusal unless may_collect?(staff)
 
     update!(status: "collected")
   end
 
   private
+    def collection_refusal
+      return "approve a claim before collection" unless claims.approved.exists?
+
+      "already collected"
+    end
+
     def photo_required
       errors.add(:photo, "can't be blank") unless photo.attached?
     end

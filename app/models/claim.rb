@@ -33,12 +33,19 @@ class Claim < ApplicationRecord
 
   def approve!(staff)
     raise Item::Denied unless staff&.staff_of?(item.facility)
-    raise NotAllowed, "collected items cannot change claims" if item.collected?
-    raise NotAllowed, "another claim already succeeded" if item.claims.approved.where.not(id: id).exists?
+    raise NotAllowed, approval_refusal unless item.may_approve?(staff, self)
 
     transaction do
       item.claims.where.not(id: id).update_all(status: "unsuccessful", updated_at: Time.current)
       update!(status: "approved")
     end
   end
+
+  private
+    def approval_refusal
+      return "collected items cannot change claims" if item.collected?
+      return "another claim already succeeded" if item.claims.approved.where.not(id: id).exists?
+
+      "only an open claim can be approved"
+    end
 end

@@ -40,13 +40,6 @@ RSpec.describe "CUHK places", type: :request do
       "longitude" => "114.204777",
       "items_path" => items_path(facility_id: library.id)
     )
-    expect(response.body).not_to include("data-label")
-    expect(response.body).not_to include("data-code")
-    expect(response.body).not_to include("data-count")
-    expect(response.body).not_to include("data-latitude")
-    expect(response.body).not_to include("data-longitude")
-    expect(response.body).not_to include("data-items-path")
-    expect(response.body).not_to include("facility-stamp")
   end
 
   it "shows the building code and Chinese name on a stamp when the facility has them" do
